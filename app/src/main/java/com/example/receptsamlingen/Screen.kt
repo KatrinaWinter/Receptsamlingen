@@ -54,6 +54,15 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.ui.draw.clip
+import coil.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
+import androidx.compose.ui.draw.clip
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextDecoration
 
 
 // kortets: fält och delete
@@ -63,9 +72,11 @@ fun RecipeRow(
     name: String,
     minutes: Int,
     url: String,
+    imageUrl: String,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
@@ -82,9 +93,13 @@ fun RecipeRow(
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = "🍽️",
-                fontSize = 26.sp
+            AsyncImage(
+                model = imageUrl.takeIf { it.isNotBlank() },
+                contentDescription = "Bild på $name",
+                modifier = Modifier
+                    .size(90.dp)
+                    .clip(RoundedCornerShape(12.dp)),
+                contentScale = ContentScale.Crop
             )
 
             Spacer(modifier = Modifier.width(14.dp))
@@ -104,6 +119,22 @@ fun RecipeRow(
                     color = Color(0xFF71866A),
                     style = MaterialTheme.typography.bodySmall
                 )
+
+                if (url.isNotBlank()) {
+                    Text(
+                        text = "Gå till recept ↗",
+                        color = Color(0xFF78966F),
+                        style = MaterialTheme.typography.bodySmall,
+                        textDecoration = TextDecoration.Underline,
+                        modifier = Modifier.clickable {
+                            val intent = Intent(
+                                Intent.ACTION_VIEW,
+                                Uri.parse(url)
+                            )
+                            context.startActivity(intent)
+                        }
+                    )
+                }
             }
 
             IconButton(onClick = onDelete) {
@@ -116,11 +147,7 @@ fun RecipeRow(
     }
 }
 
-
-
-
 // Skärmen: fält, knapp och lista
-
 
 @Composable
 fun ReceptsamlingenScreen(
@@ -131,6 +158,7 @@ fun ReceptsamlingenScreen(
     var name by remember { mutableStateOf("") }
     var minutes by remember { mutableStateOf("") }
     var url by remember { mutableStateOf("") }
+    var imageUrl by rememberSaveable { mutableStateOf("") }
     var isExpanded by rememberSaveable { mutableStateOf(false) }
 
     val cream = Color(0xFFFFF8EF)
@@ -270,6 +298,15 @@ fun ReceptsamlingenScreen(
                             singleLine = true,
                             shape = RoundedCornerShape(14.dp)
                         )
+                        OutlinedTextField(
+                            value = imageUrl,
+                            onValueChange = { imageUrl = it },
+                            label = { Text("Bildadress (URL)") },
+                            placeholder = { Text("Klistra in bildens webbadress") },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(16.dp),
+                            singleLine = true
+                        )
 
                         Button(
                             onClick = {
@@ -282,12 +319,14 @@ fun ReceptsamlingenScreen(
                                     viewModel.addRecipe(
                                         name,
                                         recipeMinutes,
-                                        url
+                                        url,
+                                        imageUrl
                                     )
 
                                     name = ""
                                     minutes = ""
                                     url = ""
+                                    imageUrl = ""
                                     isExpanded = false
                                 }
                             },
@@ -345,9 +384,8 @@ fun ReceptsamlingenScreen(
                     name = recipe.name,
                     minutes = recipe.minutes,
                     url = recipe.url,
-                    onDelete = {
-                        viewModel.deleteRecipe(recipe)
-                    }
+                    imageUrl = recipe.imageUrl,
+                    onDelete = { viewModel.deleteRecipe(recipe) }
                 )
             }
         }

@@ -18,7 +18,8 @@ data class Recipe(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val name: String,
     val minutes: Int,
-    val url: String
+    val url: String,
+    val imageUrl: String = ""
 )
 
 // Frågorna
@@ -37,7 +38,7 @@ interface RecipeDao {
 
 
 
-@Database(entities = [Recipe::class], version = 2)
+@Database(entities = [Recipe::class], version = 3)
 abstract class RecipeDatabase : RoomDatabase() {
 
     abstract fun recipeDao(): RecipeDao

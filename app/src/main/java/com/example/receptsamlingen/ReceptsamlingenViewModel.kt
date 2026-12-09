@@ -23,7 +23,11 @@ class ReceptsamlingenViewModel(application: Application) :
             initialValue = emptyList()
         )
 
-    fun addRecipe(name: String, minutes: Int, url: String) {
+    fun addRecipe(
+        name: String,
+        minutes: Int,
+        url: String,
+        imageUrl: String) {
         if (name.isBlank() || minutes <= 0 || url.isBlank()) return
 
         viewModelScope.launch {
@@ -31,7 +35,8 @@ class ReceptsamlingenViewModel(application: Application) :
                 Recipe(
                     name = name.trim(),
                     minutes = minutes,
-                    url = url.trim()
+                    url = url.trim(),
+                    imageUrl = imageUrl.trim()
                 )
             )
         }
