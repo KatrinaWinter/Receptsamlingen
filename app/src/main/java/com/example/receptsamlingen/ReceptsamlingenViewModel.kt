@@ -23,14 +23,15 @@ class ReceptsamlingenViewModel(application: Application) :
             initialValue = emptyList()
         )
 
-    fun addRecipe(name: String, minutes: Int) {
-        if (name.isBlank() || minutes <= 0) return
+    fun addRecipe(name: String, minutes: Int, url: String) {
+        if (name.isBlank() || minutes <= 0 || url.isBlank()) return
 
         viewModelScope.launch {
             dao.insert(
                 Recipe(
                     name = name.trim(),
-                    minutes = minutes
+                    minutes = minutes,
+                    url = url.trim()
                 )
             )
         }

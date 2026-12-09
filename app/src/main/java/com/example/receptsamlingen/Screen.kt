@@ -26,7 +26,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.ui.Alignment
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -39,6 +38,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 
 
 // kortets: fält och delete
@@ -47,6 +62,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 fun RecipeRow(
     name: String,
     minutes: Int,
+    url: String,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -105,18 +121,21 @@ fun RecipeRow(
 
 // Skärmen: fält, knapp och lista
 
+
 @Composable
 fun ReceptsamlingenScreen(
     viewModel: ReceptsamlingenViewModel = viewModel()
 ) {
     val recipes by viewModel.recipes.collectAsStateWithLifecycle()
+
     var name by remember { mutableStateOf("") }
     var minutes by remember { mutableStateOf("") }
+    var url by remember { mutableStateOf("") }
+    var isExpanded by rememberSaveable { mutableStateOf(false) }
 
     val cream = Color(0xFFFFF8EF)
     val sage = Color(0xFF71866A)
     val darkGreen = Color(0xFF354C3B)
-    val orange = Color(0xFFE89A57)
 
     val recipeMinutes = minutes.toIntOrNull()
 
@@ -133,10 +152,7 @@ fun ReceptsamlingenScreen(
         Row(
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = "🍃",
-                fontSize = 36.sp
-            )
+            Text("🍃", fontSize = 36.sp)
 
             Spacer(modifier = Modifier.width(12.dp))
 
@@ -150,8 +166,7 @@ fun ReceptsamlingenScreen(
 
                 Text(
                     text = "Samla dina favoritrecept",
-                    color = sage,
-                    style = MaterialTheme.typography.bodyMedium
+                    color = sage
                 )
             }
         }
@@ -159,77 +174,141 @@ fun ReceptsamlingenScreen(
         // Add recipe card
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(
                 containerColor = Color.White
             ),
             elevation = CardDefaults.cardElevation(
-                defaultElevation = 3.dp
+                defaultElevation = 2.dp
             )
         ) {
             Column(
-                modifier = Modifier.padding(18.dp),
+                modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text(
-                    text = "Lägg till ett recept ✨",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = darkGreen,
-                    fontWeight = FontWeight.SemiBold
-                )
 
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text("Vad heter receptet?") },
-                    placeholder = { Text("T.ex. Pannkakor") },
+                // Expand / collapse button
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = sage,
-                        focusedLabelColor = sage
-                    )
-                )
-
-                OutlinedTextField(
-                    value = minutes,
-                    onValueChange = { minutes = it },
-                    label = { Text("Tillagningstid (min)") },
-                    placeholder = { Text("T.ex. 30") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = sage,
-                        focusedLabelColor = sage
-                    )
-                )
-
-                Button(
-                    onClick = {
-                        if (recipeMinutes != null && name.isNotBlank()) {
-                            viewModel.addRecipe(name, recipeMinutes)
-                            name = ""
-                            minutes = ""
-                        }
-                    },
-                    enabled = name.isNotBlank() &&
-                            recipeMinutes != null &&
-                            recipeMinutes > 0,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = sage
-                    )
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = "＋  Spara recept",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Lägg till ett recept ✨✨",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = darkGreen,
+                            fontWeight = FontWeight.SemiBold
+                        )
+
+                        Text(
+                            text = "Spara ett nytt favoritrecept",
+                            color = sage,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+
+                    IconButton(
+                        onClick = {
+                            isExpanded = !isExpanded
+                        }
+                    ) {
+                        Icon(
+                            imageVector = if (isExpanded)
+                                Icons.Default.Close
+                            else
+                                Icons.Default.Add,
+                            contentDescription = if (isExpanded)
+                                "Stäng formuläret"
+                            else
+                                "Lägg till recept",
+                            tint = sage,
+                            modifier = Modifier.size(30.dp)
+                        )
+                    }
+                }
+
+                // Expandable form
+                AnimatedVisibility(
+                    visible = isExpanded,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+
+                        Divider(color = cream)
+
+                        OutlinedTextField(
+                            value = name,
+                            onValueChange = { name = it },
+                            label = { Text("Receptnamn") },
+                            placeholder = { Text("T.ex. Pannkakor") },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            shape = RoundedCornerShape(14.dp)
+                        )
+
+                        OutlinedTextField(
+                            value = minutes,
+                            onValueChange = { minutes = it },
+                            label = { Text("Tillagningstid (min)") },
+                            placeholder = { Text("T.ex. 30") },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            shape = RoundedCornerShape(14.dp)
+                        )
+
+                        OutlinedTextField(
+                            value = url,
+                            onValueChange = { url = it },
+                            label = { Text("Webbadress") },
+                            placeholder = {
+                                Text("https://...")
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            shape = RoundedCornerShape(14.dp)
+                        )
+
+                        Button(
+                            onClick = {
+                                if (
+                                    recipeMinutes != null &&
+                                    recipeMinutes > 0 &&
+                                    name.isNotBlank() &&
+                                    url.isNotBlank()
+                                ) {
+                                    viewModel.addRecipe(
+                                        name,
+                                        recipeMinutes,
+                                        url
+                                    )
+
+                                    name = ""
+                                    minutes = ""
+                                    url = ""
+                                    isExpanded = false
+                                }
+                            },
+                            enabled = name.isNotBlank() &&
+                                    recipeMinutes != null &&
+                                    recipeMinutes > 0 &&
+                                    url.isNotBlank(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(50.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = sage
+                            )
+                        ) {
+                            Text(
+                                text = "Spara recept",
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -249,8 +328,7 @@ fun ReceptsamlingenScreen(
 
             Text(
                 text = "${recipes.size} recept",
-                color = sage,
-                style = MaterialTheme.typography.bodyMedium
+                color = sage
             )
         }
 
@@ -259,52 +337,18 @@ fun ReceptsamlingenScreen(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            if (recipes.isEmpty()) {
-                item {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = Color.White
-                        )
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(28.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text("🥗", fontSize = 40.sp)
-
-                            Spacer(modifier = Modifier.height(10.dp))
-
-                            Text(
-                                text = "Din receptbok är tom",
-                                color = darkGreen,
-                                fontWeight = FontWeight.SemiBold
-                            )
-
-                            Text(
-                                text = "Lägg till ditt första favoritrecept!",
-                                color = sage,
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                        }
+            items(
+                items = recipes,
+                key = { recipe -> recipe.id }
+            ) { recipe ->
+                RecipeRow(
+                    name = recipe.name,
+                    minutes = recipe.minutes,
+                    url = recipe.url,
+                    onDelete = {
+                        viewModel.deleteRecipe(recipe)
                     }
-                }
-            } else {
-                items(
-                    items = recipes,
-                    key = { recipe -> recipe.id }
-                ) { recipe ->
-                    RecipeRow(
-                        name = recipe.name,
-                        minutes = recipe.minutes,
-                        onDelete = {
-                            viewModel.deleteRecipe(recipe)
-                        }
-                    )
-                }
+                )
             }
         }
     }

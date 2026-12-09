@@ -17,7 +17,8 @@ import androidx.room.RoomDatabase
 data class Recipe(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val name: String,
-    val minutes: Int
+    val minutes: Int,
+    val url: String
 )
 
 // Frågorna
@@ -36,7 +37,7 @@ interface RecipeDao {
 
 
 
-@Database(entities = [Recipe::class], version = 1)
+@Database(entities = [Recipe::class], version = 2)
 abstract class RecipeDatabase : RoomDatabase() {
 
     abstract fun recipeDao(): RecipeDao
@@ -51,7 +52,11 @@ abstract class RecipeDatabase : RoomDatabase() {
                     context.applicationContext,
                     RecipeDatabase::class.java,
                     "recipes.db"
-                ).build().also { instance = it }
+                )
+                    .fallbackToDestructiveMigration(dropAllTables = true)
+                    .build()
+                    .also { instance = it }
+
             }
     }
 }
