@@ -1,0 +1,58 @@
+package com.example.receptsamlingen
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
+import android.content.Context
+import androidx.room.Database
+import androidx.room.Delete
+import androidx.room.Room
+import androidx.room.RoomDatabase
+
+// Tabellen: en rad för varje recept
+@Entity(tableName = "recipes")
+data class Recipe(
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val name: String,
+    val minutes: Int
+)
+
+// Frågorna
+@Dao
+interface RecipeDao {
+
+    @Query("SELECT * FROM recipes")
+    fun getAll(): Flow<List<Recipe>>
+
+    @Insert
+    suspend fun insert(recipe: Recipe)
+
+    @Delete
+    suspend fun delete(recipe: Recipe)
+}
+
+
+
+@Database(entities = [Recipe::class], version = 1)
+abstract class RecipeDatabase : RoomDatabase() {
+
+    abstract fun recipeDao(): RecipeDao
+
+    companion object {
+        @Volatile
+        private var instance: RecipeDatabase? = null
+
+        fun get(context: Context): RecipeDatabase =
+            instance ?: synchronized(this) {
+                instance ?: Room.databaseBuilder(
+                    context.applicationContext,
+                    RecipeDatabase::class.java,
+                    "recipes.db"
+                ).build().also { instance = it }
+            }
+    }
+}
+
