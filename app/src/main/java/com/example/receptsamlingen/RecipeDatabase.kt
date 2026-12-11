@@ -19,7 +19,9 @@ data class Recipe(
     val name: String,
     val minutes: Int,
     val url: String,
-    val imageUrl: String = ""
+    val imageUrl: String = "",
+    val ingredients: String = "",
+    val instructions: String = ""
 )
 
 // Frågorna
@@ -38,7 +40,7 @@ interface RecipeDao {
 
 
 
-@Database(entities = [Recipe::class], version = 3)
+@Database(entities = [Recipe::class], version = 4)
 abstract class RecipeDatabase : RoomDatabase() {
 
     abstract fun recipeDao(): RecipeDao

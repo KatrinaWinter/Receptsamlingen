@@ -2,9 +2,7 @@ package com.example.receptsamlingen
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -23,7 +21,8 @@ class ReceptsamlingenViewModel(application: Application) :
             initialValue = emptyList()
         )
 
-    fun addRecipe(
+    // Lägg till recept från webben
+    fun addWebRecipe(
         name: String,
         minutes: Int,
         url: String,
@@ -37,6 +36,31 @@ class ReceptsamlingenViewModel(application: Application) :
                     minutes = minutes,
                     url = url.trim(),
                     imageUrl = imageUrl.trim()
+                )
+            )
+        }
+    }
+
+    // Lägg till manuellt recept
+    fun addManualRecipe(
+        name: String,
+        minutes: Int,
+        ingredients: String,
+        instructions: String,
+        imageUrl: String
+    ) {
+        if (name.isBlank() || minutes <= 0 || ingredients.isBlank() || instructions.isBlank()
+        ) return
+
+        viewModelScope.launch {
+            dao.insert(
+                Recipe(
+                    name = name.trim(),
+                    minutes = minutes,
+                    url = "",
+                    imageUrl = imageUrl.trim(),
+                    ingredients = ingredients.trim(),
+                    instructions = instructions.trim()
                 )
             )
         }
