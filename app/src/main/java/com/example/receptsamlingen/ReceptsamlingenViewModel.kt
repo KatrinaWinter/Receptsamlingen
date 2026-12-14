@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.Flow
 
 
 // ViewModeln äger listan
@@ -70,5 +71,15 @@ class ReceptsamlingenViewModel(application: Application) :
         viewModelScope.launch {
             dao.delete(recipe)
         }
+    }
+
+    fun updateRecipe(recipe: Recipe) {
+        viewModelScope.launch {
+            dao.update(recipe)
+        }
+    }
+
+    fun getRecipeById(recipeId: Int): Flow<Recipe?> {
+        return dao.getById(recipeId)
     }
 }

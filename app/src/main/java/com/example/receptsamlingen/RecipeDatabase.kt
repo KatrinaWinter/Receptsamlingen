@@ -11,6 +11,7 @@ import androidx.room.Database
 import androidx.room.Delete
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.Update
 
 // Tabellen: en rad för varje recept
 @Entity(tableName = "recipes")
@@ -31,8 +32,14 @@ interface RecipeDao {
     @Query("SELECT * FROM recipes")
     fun getAll(): Flow<List<Recipe>>
 
+    @Query("SELECT * FROM recipes WHERE id = :recipeId")
+    fun getById(recipeId: Int): Flow<Recipe?>
+
     @Insert
     suspend fun insert(recipe: Recipe)
+
+    @Update
+    suspend fun update(recipe: Recipe)
 
     @Delete
     suspend fun delete(recipe: Recipe)

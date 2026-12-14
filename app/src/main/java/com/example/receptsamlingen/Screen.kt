@@ -76,21 +76,24 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material3.HorizontalDivider
+import androidx.navigation.NavHostController
 
 
 // kortets: fält och delete
 @Composable
 fun RecipeRow(
+    id: Int,
     name: String,
     minutes: Int,
-    url: String,
     imageUrl: String,
-    onDelete: () -> Unit,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
             containerColor = Color.White
@@ -132,28 +135,7 @@ fun RecipeRow(
                     style = MaterialTheme.typography.bodySmall
                 )
 
-                if (url.isNotBlank()) {
-                    Text(
-                        text = "Gå till recept ↗",
-                        color = Color(0xFF78966F),
-                        style = MaterialTheme.typography.bodySmall,
-                        textDecoration = TextDecoration.Underline,
-                        modifier = Modifier.clickable {
-                            val intent = Intent(
-                                Intent.ACTION_VIEW,
-                                Uri.parse(url)
-                            )
-                            context.startActivity(intent)
-                        }
-                    )
-                }
-            }
 
-            IconButton(onClick = onDelete) {
-                Text(
-                    text = "🗑️",
-                    fontSize = 20.sp
-                )
             }
         }
     }
@@ -163,6 +145,7 @@ fun RecipeRow(
 
 @Composable
 fun ReceptsamlingenScreen(
+    navController: NavHostController,
     viewModel: ReceptsamlingenViewModel = viewModel()
 ) {
     val recipes by viewModel.recipes.collectAsStateWithLifecycle()
@@ -196,7 +179,7 @@ fun ReceptsamlingenScreen(
         Row(
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("🍃", fontSize = 36.sp)
+            Text("\uD83D\uDCD7", fontSize = 36.sp)
 
             Spacer(modifier = Modifier.width(12.dp))
 
@@ -650,11 +633,15 @@ fun ReceptsamlingenScreen(
                         key = { recipe -> recipe.id }
                     ) { recipe ->
                         RecipeRow(
+                            id = recipe.id,
                             name = recipe.name,
                             minutes = recipe.minutes,
-                            url = recipe.url,
                             imageUrl = recipe.imageUrl,
-                            onDelete = { viewModel.deleteRecipe(recipe) }
+                            onClick = {
+                                navController.navigate(
+                                    RecipeDetail(recipeId = recipe.id)
+                                )
+                            }
                         )
                     }
                 }
