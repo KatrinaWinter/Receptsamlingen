@@ -30,6 +30,11 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.ui.platform.LocalContext
 
 @Composable
 fun RecipeDetailScreen(
@@ -39,27 +44,22 @@ fun RecipeDetailScreen(
 ) {
     val recipe by viewModel.getRecipeById(recipeId)
         .collectAsStateWithLifecycle(initialValue = null)
+    val context = LocalContext.current
+
     var isEditing by remember { mutableStateOf(false) }
+    var showDeleteDialog by remember {
+        mutableStateOf(false) }
 
     var name by remember(recipe?.id) {
-        mutableStateOf(recipe?.name.orEmpty())
-    }
-
+        mutableStateOf(recipe?.name.orEmpty()) }
     var minutes by remember(recipe?.id) {
-        mutableStateOf(recipe?.minutes?.toString().orEmpty())
-    }
-
+        mutableStateOf(recipe?.minutes?.toString().orEmpty()) }
     var ingredients by remember(recipe?.id) {
-        mutableStateOf(recipe?.ingredients.orEmpty())
-    }
-
+        mutableStateOf(recipe?.ingredients.orEmpty()) }
     var instructions by remember(recipe?.id) {
-        mutableStateOf(recipe?.instructions.orEmpty())
-    }
-
+        mutableStateOf(recipe?.instructions.orEmpty()) }
     var imageUrl by remember(recipe?.id) {
-        mutableStateOf(recipe?.imageUrl.orEmpty())
-    }
+        mutableStateOf(recipe?.imageUrl.orEmpty()) }
 
     Column(
         modifier = Modifier
@@ -71,8 +71,20 @@ fun RecipeDetailScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
 
-        TextButton(onClick = onBack) {
-            Text("← Tillbaka till recepten")
+        TextButton(
+            onClick = onBack,
+            colors = ButtonDefaults.textButtonColors(
+                contentColor = Color(0xFF52694E)
+            ),
+            contentPadding = PaddingValues(
+                horizontal = 8.dp,
+                vertical = 10.dp
+            )
+        ) {
+            Text(
+                text = "◀ Tillbaka till recepten",
+                fontSize = 14.sp
+            )
         }
 
         if (recipe != null) {
@@ -102,6 +114,26 @@ fun RecipeDetailScreen(
                             color = Color(0xFF71866A)
                         )
                     }
+                }
+            }
+
+            if (recipe!!.url.isNotBlank()) {
+                Button(
+                    onClick = {
+                        val intent = Intent(
+                            Intent.ACTION_VIEW,
+                            Uri.parse(recipe!!.url)
+                        )
+                        context.startActivity(intent)
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(25.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFFE8EEE3),
+                        contentColor = Color(0xFF52694E)
+                    )
+                ) {
+                    Text("\uD83D\uDD17 Gå till receptet")
                 }
             }
 
@@ -261,7 +293,59 @@ fun RecipeDetailScreen(
                         ) {
                             Text("✏️ Redigera recept")
                         }
+
+                        IconButton(
+                            onClick = { showDeleteDialog = true },
+                            modifier = Modifier
+                                .align(Alignment.CenterHorizontally)
+                                .size(56.dp)
+                        ) {
+                            Text(
+                                text = "🗑️",
+                                fontSize = 30.sp
+                            )
+                        }
                     }
+                }
+                if (showDeleteDialog && recipe != null) {
+                    AlertDialog(
+                        containerColor = Color(0xFFFFFAED),
+                        titleContentColor = Color(0xFF344638),
+                        textContentColor = Color(0xFF52604F),
+                        onDismissRequest = {
+                            showDeleteDialog = false
+                        },
+                        title = {
+                            Text("Radera recept?")
+                        },
+                        text = {
+                            Text("Vill du verkligen radera ${recipe!!.name}? Det går inte att ångra.")
+                        },
+                        confirmButton = {
+                            TextButton(
+                                onClick = {
+                                    viewModel.deleteRecipe(recipe!!)
+                                    showDeleteDialog = false
+                                    onBack()
+                                }
+                            ) {
+                                Text(
+                                    "Radera",
+                                    color = Color(0xFFB64D43)
+                                )
+                            }
+                        },
+                        dismissButton = {
+                            TextButton(
+                                onClick = { showDeleteDialog = false },
+                                colors = ButtonDefaults.textButtonColors(
+                                    contentColor = Color(0xFF71866A)
+                                )
+                            ) {
+                                Text("Avbryt")
+                            }
+                        }
+                    )
                 }
             }
 
