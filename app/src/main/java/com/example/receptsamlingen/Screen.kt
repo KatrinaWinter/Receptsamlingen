@@ -75,8 +75,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.HorizontalDivider
 import androidx.navigation.NavHostController
+import androidx.compose.material.icons.filled.Sort
 
 
 // kortets: fält och delete
@@ -86,6 +88,7 @@ fun RecipeRow(
     name: String,
     minutes: Int,
     imageUrl: String,
+    category: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -106,7 +109,7 @@ fun RecipeRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.Top
         ) {
             AsyncImage(
                 model = imageUrl.takeIf { it.isNotBlank() },
@@ -122,6 +125,30 @@ fun RecipeRow(
             Column(
                 modifier = Modifier.weight(1f)
             ) {
+                // Kategorin uppe till höger
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        color = Color(0xFFE8EEE3)
+                    ) {
+                        Text(
+                            text = category,
+                            color = Color(0xFF52694E),
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier.padding(
+                                horizontal = 10.dp,
+                                vertical = 4.dp
+                            )
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(6.dp))
+
                 Text(
                     text = name,
                     color = Color(0xFF354C3B),
@@ -134,8 +161,6 @@ fun RecipeRow(
                     color = Color(0xFF71866A),
                     style = MaterialTheme.typography.bodySmall
                 )
-
-
             }
         }
     }
@@ -150,21 +175,67 @@ fun ReceptsamlingenScreen(
 ) {
     val recipes by viewModel.recipes.collectAsStateWithLifecycle()
 
+    val categories = listOf(
+        "Vegetariskt",
+        "Kyckling",
+        "Fisk",
+        "Nötkött",
+        "Griskött",
+        "Dessert",
+        "Övrigt"
+    )
+
+    var selectedCategory by rememberSaveable {
+        mutableStateOf("Övrigt")
+    }
+    var selectedCategoryFilter by rememberSaveable {
+        mutableStateOf("Alla kategorier")
+    }
     var name by remember { mutableStateOf("") }
     var minutes by remember { mutableStateOf("") }
     var url by remember { mutableStateOf("") }
+
     var imageUrl by rememberSaveable { mutableStateOf("") }
     var isExpanded by rememberSaveable { mutableStateOf(false) }
     var formMode by rememberSaveable { mutableStateOf<String?>(null) }
-
     var ingredients by rememberSaveable { mutableStateOf("") }
     var instructions by rememberSaveable { mutableStateOf("") }
+    var isSearchActive by rememberSaveable { mutableStateOf(false) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    var sortOption by rememberSaveable { mutableStateOf("Kortast tillagningstid") }
+
+    var showSortMenu by remember { mutableStateOf(false) }
+
+
+    val recipeMinutes = minutes.toIntOrNull()
+    val filteredRecipes = recipes
+        .filter { recipe ->
+            recipe.name.contains(searchQuery, ignoreCase = true)
+        }
+        .filter { recipe ->
+            selectedCategoryFilter == "Alla kategorier" ||
+                    recipe.category == selectedCategoryFilter
+        }
+        .let { list ->
+            when (sortOption) {
+                "Kortast tillagningstid" ->
+                    list.sortedBy { it.minutes }
+
+                "Längst tillagningstid" ->
+                    list.sortedByDescending { it.minutes }
+
+                "Namn A–Ö" ->
+                    list.sortedBy { it.name.lowercase() }
+
+                else -> list
+            }
+        }
 
     val cream = Color(0xFFFFF8EF)
     val sage = Color(0xFF71866A)
     val darkGreen = Color(0xFF354C3B)
 
-    val recipeMinutes = minutes.toIntOrNull()
+
 
     Column(
         modifier = Modifier
@@ -183,7 +254,7 @@ fun ReceptsamlingenScreen(
 
             Spacer(modifier = Modifier.width(12.dp))
 
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "Min receptbok",
                     style = MaterialTheme.typography.headlineMedium,
@@ -196,6 +267,42 @@ fun ReceptsamlingenScreen(
                     color = sage
                 )
             }
+            IconButton(
+                onClick = {
+                    isSearchActive = !isSearchActive
+                    if (!isSearchActive) {
+                        searchQuery = ""
+                    }
+                }
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Search,
+                    contentDescription = "Sök recept",
+                    tint = sage,
+                    modifier = Modifier.size(28.dp)
+                )
+            }
+        }
+        AnimatedVisibility(
+            visible = isSearchActive,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut()
+        ) {
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text("Sök efter recept...") },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = null,
+                        tint = sage
+                    )
+                },
+                singleLine = true,
+                shape = RoundedCornerShape(16.dp)
+            )
         }
 
         // Add recipe card
@@ -408,6 +515,10 @@ fun ReceptsamlingenScreen(
                                             singleLine = true,
                                             shape = RoundedCornerShape(14.dp)
                                         )
+                                        CategoryDropdown(
+                                            selectedCategory = selectedCategory,
+                                            onCategorySelected = { selectedCategory = it }
+                                        )
 
                                         OutlinedTextField(
                                             value = url,
@@ -443,13 +554,15 @@ fun ReceptsamlingenScreen(
                                                         name,
                                                         recipeMinutes,
                                                         url,
-                                                        imageUrl
+                                                        imageUrl,
+                                                        selectedCategory
                                                     )
 
                                                     name = ""
                                                     minutes = ""
                                                     url = ""
                                                     imageUrl = ""
+                                                    selectedCategory = "Övrigt"
                                                     formMode = null
                                                     isExpanded = false
                                                 }
@@ -515,6 +628,11 @@ fun ReceptsamlingenScreen(
                                             shape = RoundedCornerShape(14.dp)
                                         )
 
+                                        CategoryDropdown(
+                                            selectedCategory = selectedCategory,
+                                            onCategorySelected = { selectedCategory = it }
+                                        )
+
                                         OutlinedTextField(
                                             value = ingredients,
                                             onValueChange = { ingredients = it },
@@ -567,7 +685,8 @@ fun ReceptsamlingenScreen(
                                                         recipeMinutes,
                                                         ingredients,
                                                         instructions,
-                                                        imageUrl
+                                                        imageUrl,
+                                                        selectedCategory
                                                     )
 
                                                     name = ""
@@ -575,6 +694,7 @@ fun ReceptsamlingenScreen(
                                                     ingredients = ""
                                                     instructions = ""
                                                     imageUrl = ""
+                                                    selectedCategory = "Övrigt"
                                                     formMode = null
                                                     isExpanded = false
                                                 }
@@ -605,23 +725,129 @@ fun ReceptsamlingenScreen(
 
 
                 // Recipe list heading
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Mina recept",
+                style = MaterialTheme.typography.titleLarge,
+                color = darkGreen,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            Text(
+                text = if (selectedCategoryFilter == "Alla kategorier") {
+                    "${filteredRecipes.size} recept"
+                } else {
+                    "${filteredRecipes.size} av ${recipes.size}"
+                },
+                color = sage
+            )
+
+            if (selectedCategoryFilter != "Alla kategorier") {
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = Color(0xFFE8EEE3)
                 ) {
                     Text(
-                        text = "Mina recept",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = darkGreen,
-                        fontWeight = FontWeight.Bold
-                    )
-
-                    Text(
-                        text = "${recipes.size} recept",
-                        color = sage
+                        text = selectedCategoryFilter,
+                        color = Color(0xFF52694E),
+                        fontSize = 10.sp,
+                        modifier = Modifier.padding(
+                            horizontal = 8.dp,
+                            vertical = 4.dp
+                        )
                     )
                 }
+            }
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            Box {
+                IconButton(
+                    onClick = { showSortMenu = true }
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Sort,
+                        contentDescription = "Sortera recept",
+                        tint = sage,
+                        modifier = Modifier.size(26.dp)
+                    )
+                }
+
+                DropdownMenu(
+                    expanded = showSortMenu,
+                    onDismissRequest = { showSortMenu = false }
+                ) {
+                    // SORTERING
+                    DropdownMenuItem(
+                        text = {
+                            Text("SORTERA EFTER", color = sage)
+                        },
+                        onClick = {},
+                        enabled = false
+                    )
+
+                    listOf(
+                        "Kortast tillagningstid",
+                        "Längst tillagningstid",
+                        "Namn A–Ö"
+                    ).forEach { option ->
+                        DropdownMenuItem(
+                            text = {
+                                Text(option, color = darkGreen)
+                            },
+                            onClick = {
+                                sortOption = option
+                                showSortMenu = false
+                            }
+                        )
+                    }
+
+                    HorizontalDivider()
+
+                    // KATEGORIER
+                    DropdownMenuItem(
+                        text = {
+                            Text("FILTRERA KATEGORI", color = sage)
+                        },
+                        onClick = {},
+                        enabled = false
+                    )
+
+                    listOf(
+                        "Alla kategorier",
+                        "Vegetariskt",
+                        "Kyckling",
+                        "Fisk",
+                        "Nötkött",
+                        "Griskött",
+                        "Dessert",
+                        "Övrigt"
+                    ).forEach { category ->
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    text = if (selectedCategoryFilter == category) {
+                                        "✓ $category"
+                                    } else {
+                                        category
+                                    },
+                                    color = darkGreen
+                                )
+                            },
+                            onClick = {
+                                selectedCategoryFilter = category
+                                showSortMenu = false
+                            }
+                        )
+                    }
+                }
+            }
+        }
 
                 // Recipe list
                 LazyColumn(
@@ -629,7 +855,7 @@ fun ReceptsamlingenScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(
-                        items = recipes,
+                        items = filteredRecipes,
                         key = { recipe -> recipe.id }
                     ) { recipe ->
                         RecipeRow(
@@ -637,6 +863,7 @@ fun ReceptsamlingenScreen(
                             name = recipe.name,
                             minutes = recipe.minutes,
                             imageUrl = recipe.imageUrl,
+                            category = recipe.category,
                             onClick = {
                                 navController.navigate(
                                     RecipeDetail(recipeId = recipe.id)
@@ -647,3 +874,61 @@ fun ReceptsamlingenScreen(
                 }
             }
         }
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CategoryDropdown(
+    selectedCategory: String,
+    onCategorySelected: (String) -> Unit
+) {
+    val categories = listOf(
+        "Vegetariskt",
+        "Kyckling",
+        "Fisk",
+        "Nötkött",
+        "Griskött",
+        "Dessert",
+        "Övrigt"
+    )
+
+    var expanded by remember {
+        mutableStateOf(false)
+    }
+
+    ExposedDropdownMenuBox(
+        expanded = expanded,
+        onExpandedChange = { expanded = !expanded }
+    ) {
+        OutlinedTextField(
+            value = selectedCategory,
+            onValueChange = {},
+            readOnly = true,
+            label = { Text("Kategori") },
+            trailingIcon = {
+                ExposedDropdownMenuDefaults.TrailingIcon(
+                    expanded = expanded
+                )
+            },
+            modifier = Modifier
+                .menuAnchor()
+                .fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp)
+        )
+
+        ExposedDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false }
+        ) {
+            categories.forEach { category ->
+                DropdownMenuItem(
+                    text = { Text(category) },
+                    onClick = {
+                        onCategorySelected(category)
+                        expanded = false
+                    }
+                )
+            }
+        }
+    }
+}

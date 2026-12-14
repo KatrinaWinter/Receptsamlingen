@@ -12,6 +12,8 @@ import androidx.room.Delete
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Update
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 // Tabellen: en rad för varje recept
 @Entity(tableName = "recipes")
@@ -22,7 +24,8 @@ data class Recipe(
     val url: String,
     val imageUrl: String = "",
     val ingredients: String = "",
-    val instructions: String = ""
+    val instructions: String = "",
+    val category: String = "Övrigt"
 )
 
 // Frågorna
@@ -47,7 +50,7 @@ interface RecipeDao {
 
 
 
-@Database(entities = [Recipe::class], version = 4)
+@Database(entities = [Recipe::class], version = 5)
 abstract class RecipeDatabase : RoomDatabase() {
 
     abstract fun recipeDao(): RecipeDao
@@ -56,6 +59,14 @@ abstract class RecipeDatabase : RoomDatabase() {
         @Volatile
         private var instance: RecipeDatabase? = null
 
+        private val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE recipes ADD COLUMN category TEXT NOT NULL DEFAULT 'Övrigt'"
+                )
+            }
+        }
+
         fun get(context: Context): RecipeDatabase =
             instance ?: synchronized(this) {
                 instance ?: Room.databaseBuilder(
@@ -63,6 +74,7 @@ abstract class RecipeDatabase : RoomDatabase() {
                     RecipeDatabase::class.java,
                     "recipes.db"
                 )
+                    .addMigrations(MIGRATION_4_5)
                     .fallbackToDestructiveMigration(dropAllTables = true)
                     .build()
                     .also { instance = it }

@@ -35,6 +35,7 @@ import android.net.Uri
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 
 @Composable
 fun RecipeDetailScreen(
@@ -60,6 +61,9 @@ fun RecipeDetailScreen(
         mutableStateOf(recipe?.instructions.orEmpty()) }
     var imageUrl by remember(recipe?.id) {
         mutableStateOf(recipe?.imageUrl.orEmpty()) }
+    var category by remember(recipe?.id) {
+        mutableStateOf(recipe?.category ?: "Övrigt")
+    }
 
     Column(
         modifier = Modifier
@@ -71,20 +75,42 @@ fun RecipeDetailScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
 
-        TextButton(
-            onClick = onBack,
-            colors = ButtonDefaults.textButtonColors(
-                contentColor = Color(0xFF52694E)
-            ),
-            contentPadding = PaddingValues(
-                horizontal = 8.dp,
-                vertical = 10.dp
-            )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(
-                text = "◀ Tillbaka till recepten",
-                fontSize = 14.sp
-            )
+            TextButton(
+                onClick = onBack,
+                colors = ButtonDefaults.textButtonColors(
+                    contentColor = Color(0xFF52694E)
+                ),
+                contentPadding = PaddingValues(
+                    horizontal = 8.dp,
+                    vertical = 10.dp
+                )
+            ) {
+                Text(
+                    text = "◀ Tillbaka till recepten",
+                    fontSize = 14.sp
+                )
+            }
+
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = Color(0xFFE8EEE3)
+            ) {
+                Text(
+                    text = recipe?.category ?: "Övrigt",
+                    color = Color(0xFF52694E),
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.padding(
+                        horizontal = 14.dp,
+                        vertical = 7.dp
+                    )
+                )
+            }
         }
 
         if (recipe != null) {
@@ -178,6 +204,11 @@ fun RecipeDetailScreen(
                             modifier = Modifier.fillMaxWidth()
                         )
 
+                        CategoryDropdown(
+                            selectedCategory = category,
+                            onCategorySelected = { category = it }
+                        )
+
                         OutlinedTextField(
                             value = ingredients,
                             onValueChange = { ingredients = it },
@@ -215,7 +246,8 @@ fun RecipeDetailScreen(
                                             minutes = newMinutes,
                                             ingredients = ingredients.trim(),
                                             instructions = instructions.trim(),
-                                            imageUrl = imageUrl.trim()
+                                            imageUrl = imageUrl.trim(),
+                                            category = category
                                         )
                                     )
 
@@ -240,6 +272,7 @@ fun RecipeDetailScreen(
                                 ingredients = recipe!!.ingredients
                                 instructions = recipe!!.instructions
                                 imageUrl = recipe!!.imageUrl
+                                category = recipe!!.category
                                 isEditing = false
                             }
                         ) {

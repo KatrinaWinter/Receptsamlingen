@@ -27,7 +27,9 @@ class ReceptsamlingenViewModel(application: Application) :
         name: String,
         minutes: Int,
         url: String,
-        imageUrl: String) {
+        imageUrl: String,
+        category: String
+    ) {
         if (name.isBlank() || minutes <= 0 || url.isBlank()) return
 
         viewModelScope.launch {
@@ -36,7 +38,8 @@ class ReceptsamlingenViewModel(application: Application) :
                     name = name.trim(),
                     minutes = minutes,
                     url = url.trim(),
-                    imageUrl = imageUrl.trim()
+                    imageUrl = imageUrl.trim(),
+                    category = category
                 )
             )
         }
@@ -48,9 +51,14 @@ class ReceptsamlingenViewModel(application: Application) :
         minutes: Int,
         ingredients: String,
         instructions: String,
-        imageUrl: String
+        imageUrl: String,
+        category: String
     ) {
-        if (name.isBlank() || minutes <= 0 || ingredients.isBlank() || instructions.isBlank()
+        if (
+            name.isBlank() ||
+            minutes <= 0 ||
+            ingredients.isBlank() ||
+            instructions.isBlank()
         ) return
 
         viewModelScope.launch {
@@ -61,7 +69,8 @@ class ReceptsamlingenViewModel(application: Application) :
                     url = "",
                     imageUrl = imageUrl.trim(),
                     ingredients = ingredients.trim(),
-                    instructions = instructions.trim()
+                    instructions = instructions.trim(),
+                    category = category
                 )
             )
         }
