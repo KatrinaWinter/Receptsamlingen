@@ -780,7 +780,8 @@ fun ReceptsamlingenScreen(
 
                 DropdownMenu(
                     expanded = showSortMenu,
-                    onDismissRequest = { showSortMenu = false }
+                    onDismissRequest = { showSortMenu = false },
+                    containerColor = MaterialTheme.colorScheme.surface
                 ) {
                     // SORTERING
                     DropdownMenuItem(
@@ -918,11 +919,17 @@ fun CategoryDropdown(
 
         ExposedDropdownMenu(
             expanded = expanded,
-            onDismissRequest = { expanded = false }
+            onDismissRequest = { expanded = false },
+            modifier = Modifier.background(
+                MaterialTheme.colorScheme.surface
+            )
         ) {
             categories.forEach { category ->
                 DropdownMenuItem(
-                    text = { Text(category) },
+                    text = { Text(
+                        text = category,
+                        color = MaterialTheme.colorScheme.onSurface
+                    ) },
                     onClick = {
                         onCategorySelected(category)
                         expanded = false

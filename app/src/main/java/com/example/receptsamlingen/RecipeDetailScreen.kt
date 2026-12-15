@@ -194,14 +194,16 @@ fun RecipeDetailScreen(
                             value = name,
                             onValueChange = { name = it },
                             label = { Text("Receptnamn") },
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp)
                         )
 
                         OutlinedTextField(
                             value = minutes,
                             onValueChange = { minutes = it },
                             label = { Text("Tillagningstid (min)") },
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp)
                         )
 
                         CategoryDropdown(
@@ -214,6 +216,7 @@ fun RecipeDetailScreen(
                             onValueChange = { ingredients = it },
                             label = { Text("Ingredienser") },
                             modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp),
                             minLines = 4
                         )
 
@@ -222,6 +225,7 @@ fun RecipeDetailScreen(
                             onValueChange = { instructions = it },
                             label = { Text("Instruktioner") },
                             modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp),
                             minLines = 5
                         )
 
@@ -229,7 +233,8 @@ fun RecipeDetailScreen(
                             value = imageUrl,
                             onValueChange = { imageUrl = it },
                             label = { Text("Bildadress") },
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp)
                         )
 
                         Button(
@@ -391,9 +396,3 @@ fun RecipeDetailScreen(
 
 
 
-/* IconButton(onClick = onDelete) {
-    Text(
-        text = "🗑️",
-        fontSize = 20.sp
-    )
-}*/
