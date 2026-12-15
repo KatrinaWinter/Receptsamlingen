@@ -63,4 +63,9 @@ dependencies {
     implementation("io.coil-kt:coil-compose:2.7.0")
     implementation(libs.androidx.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
+    // Hämta webbsidor
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+
+// Läsa och analysera HTML
+    implementation("org.jsoup:jsoup:1.18.3")
 }

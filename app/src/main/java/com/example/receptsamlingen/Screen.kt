@@ -81,6 +81,9 @@ import androidx.navigation.NavHostController
 import androidx.compose.material.icons.filled.Sort
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import android.util.Log
 
 
 // kortets: fält och delete
@@ -187,6 +190,10 @@ fun ReceptsamlingenScreen(
 ) {
     val recipes by viewModel.recipes.collectAsStateWithLifecycle()
 
+
+    val scope = rememberCoroutineScope()
+
+
     val categories = listOf(
         "Vegetariskt",
         "Kyckling",
@@ -207,6 +214,10 @@ fun ReceptsamlingenScreen(
     var minutes by remember { mutableStateOf("") }
     var url by remember { mutableStateOf("") }
 
+    var isImporting by remember { mutableStateOf(false) }
+    var showRecipeFields by rememberSaveable { mutableStateOf(false) }
+    var importMessage by rememberSaveable { mutableStateOf("") }
+
     var imageUrl by rememberSaveable { mutableStateOf("") }
     var isExpanded by rememberSaveable { mutableStateOf(false) }
     var formMode by rememberSaveable { mutableStateOf<String?>(null) }
@@ -218,6 +229,33 @@ fun ReceptsamlingenScreen(
 
     var showSortMenu by remember { mutableStateOf(false) }
 
+    suspend fun importRecipe() {
+        isImporting = true
+        importMessage = ""
+
+        try {
+            val importer = RecipeImporter()
+            val html = importer.fetchHtml(url)
+
+            val importedRecipe = html?.let {
+                val jsonLd = importer.extractJsonLd(it)
+                importer.parseRecipe(jsonLd, url)
+            }
+
+            if (importedRecipe != null) {
+                name = importedRecipe.name
+                minutes = importedRecipe.minutes.toString()
+                imageUrl = importedRecipe.imageUrl
+                showRecipeFields = true
+                importMessage = "Receptinformationen hämtades! ✨"
+            } else {
+                showRecipeFields = true
+                importMessage = "Vi kunde inte hämta informationen. Fyll i uppgifterna manuellt."
+            }
+        } finally {
+            isImporting = false
+        }
+    }
 
     val recipeMinutes = minutes.toIntOrNull()
     val filteredRecipes = recipes
@@ -294,7 +332,58 @@ fun ReceptsamlingenScreen(
                     modifier = Modifier.size(28.dp)
                 )
             }
+
+// Tillfälligt test
+            }
+        Button(
+            onClick = {
+                scope.launch {
+                    val importer = RecipeImporter()
+
+                    val url = "https://www.koket.se/leif_mannerstrom/tillbehor/gronsaker__potatis_och_andra_rotfrukter/gronkalssallad"
+
+                    // 1. Hämta webbsidan
+                    val html = importer.fetchHtml(url)
+
+                    if (html != null) {
+
+                        // 2. Hitta JSON-LD-informationen
+                        val jsonLd = importer.extractJsonLd(html)
+
+                        Log.d("RecipeImport", "Antal JSON-LD-block: ${jsonLd.size}")
+
+                        jsonLd.forEachIndexed { index, block ->
+                            Log.d(
+                                "RecipeImport",
+                                "JSON-LD block $index: ${block.take(300)}"
+                            )
+                        }
+
+                        // 3. Försök tolka receptet
+                        val importedRecipe = importer.parseRecipe(
+                            jsonLdBlocks = jsonLd,
+                            sourceUrl = url
+                        )
+
+                        if (importedRecipe != null) {
+                            Log.d("RecipeImport", "Receptnamn: ${importedRecipe.name}")
+                            Log.d("RecipeImport", "Bild: ${importedRecipe.imageUrl}")
+                            Log.d("RecipeImport", "Tid: ${importedRecipe.minutes} minuter")
+                            Log.d("RecipeImport", "Källadress: ${importedRecipe.sourceUrl}")
+                        } else {
+                            Log.e("RecipeImport", "Kunde inte tolka receptet")
+                        }
+
+                    } else {
+                        Log.e("RecipeImport", "Kunde inte hämta webbsidan")
+                    }
+                }
+            }
+        ) {
+            Text("Testa receptimport")
         }
+
+
         AnimatedVisibility(
             visible = isSearchActive,
             enter = expandVertically() + fadeIn(),
@@ -355,10 +444,29 @@ fun ReceptsamlingenScreen(
 
                     IconButton(
                         onClick = {
-                            isExpanded = !isExpanded
-                            if (!isExpanded) {
-                                formMode = null
-                            }
+                                if (isExpanded) {
+                                    // Stäng formuläret
+                                    isExpanded = false
+                                    formMode = null
+
+                                    // Rensa receptuppgifterna
+                                    name = ""
+                                    minutes = ""
+                                    url = ""
+                                    imageUrl = ""
+                                    ingredients = ""
+                                    instructions = ""
+
+                                    // Återställ importen
+                                    showRecipeFields = false
+                                    importMessage = ""
+
+                                    // Återställ kategori
+                                    selectedCategory = "Övrigt"
+
+                                } else {
+                                    isExpanded = true
+                                }
                         }
                     ) {
                         Icon(
@@ -492,49 +600,20 @@ fun ReceptsamlingenScreen(
                                     Column(
                                         verticalArrangement = Arrangement.spacedBy(12.dp)
                                     ) {
-                                        TextButton(
-                                            onClick = { formMode = null }
-                                        ) {
-                                            Icon(
-                                                Icons.Default.ArrowBack,
-                                                contentDescription = null
-                                            )
-                                            Text("Tillbaka till valen")
-                                        }
-
-                                        Text(
-                                            text = "Lägg till från webben",
-                                            color = darkGreen,
-                                            style = MaterialTheme.typography.titleMedium
-                                        )
-
-                                        OutlinedTextField(
-                                            value = name,
-                                            onValueChange = { name = it },
-                                            label = { Text("Receptnamn") },
-                                            placeholder = { Text("T.ex. Pannkakor") },
-                                            modifier = Modifier.fillMaxWidth(),
-                                            singleLine = true,
-                                            shape = RoundedCornerShape(14.dp)
-                                        )
-
-                                        OutlinedTextField(
-                                            value = minutes,
-                                            onValueChange = { minutes = it },
-                                            label = { Text("Tillagningstid (min)") },
-                                            placeholder = { Text("T.ex. 30") },
-                                            modifier = Modifier.fillMaxWidth(),
-                                            singleLine = true,
-                                            shape = RoundedCornerShape(14.dp)
-                                        )
-                                        CategoryDropdown(
-                                            selectedCategory = selectedCategory,
-                                            onCategorySelected = { selectedCategory = it }
-                                        )
+                                        // Tillbaka-knappen och rubriken behåller vi här
 
                                         OutlinedTextField(
                                             value = url,
-                                            onValueChange = { url = it },
+                                            onValueChange = {
+                                                url = it
+
+                                                name = ""
+                                                minutes = ""
+                                                imageUrl = ""
+
+                                                showRecipeFields = false
+                                                importMessage = ""
+                                            },
                                             label = { Text("Webbadress") },
                                             placeholder = { Text("https://...") },
                                             modifier = Modifier.fillMaxWidth(),
@@ -542,47 +621,13 @@ fun ReceptsamlingenScreen(
                                             shape = RoundedCornerShape(14.dp)
                                         )
 
-                                        OutlinedTextField(
-                                            value = imageUrl,
-                                            onValueChange = { imageUrl = it },
-                                            label = { Text("Bildadress (URL)") },
-                                            placeholder = {
-                                                Text("Klistra in bildens webbadress")
-                                            },
-                                            modifier = Modifier.fillMaxWidth(),
-                                            shape = RoundedCornerShape(14.dp),
-                                            singleLine = true
-                                        )
-
                                         Button(
                                             onClick = {
-                                                if (
-                                                    recipeMinutes != null &&
-                                                    recipeMinutes > 0 &&
-                                                    name.isNotBlank() &&
-                                                    url.isNotBlank()
-                                                ) {
-                                                    viewModel.addWebRecipe(
-                                                        name,
-                                                        recipeMinutes,
-                                                        url,
-                                                        imageUrl,
-                                                        selectedCategory
-                                                    )
-
-                                                    name = ""
-                                                    minutes = ""
-                                                    url = ""
-                                                    imageUrl = ""
-                                                    selectedCategory = "Övrigt"
-                                                    formMode = null
-                                                    isExpanded = false
+                                                scope.launch {
+                                                    importRecipe()
                                                 }
                                             },
-                                            enabled = name.isNotBlank() &&
-                                                    recipeMinutes != null &&
-                                                    recipeMinutes > 0 &&
-                                                    url.isNotBlank(),
+                                            enabled = url.isNotBlank() && !isImporting,
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .height(50.dp),
@@ -591,9 +636,120 @@ fun ReceptsamlingenScreen(
                                                 containerColor = sage
                                             )
                                         ) {
-                                            Text("Spara recept")
+                                            Text(
+                                                if (isImporting) "Hämtar recept..."
+                                                else "Hämta receptinformation"
+                                            )
+                                        }
+
+                                        if (importMessage.isNotBlank()) {
+                                            Text(
+                                                text = importMessage,
+                                                color = sage
+                                            )
+                                        }
+
+                                        AnimatedVisibility(visible = showRecipeFields) {
+                                            Column(
+                                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                                            ) {
+                                                OutlinedTextField(
+                                                    value = name,
+                                                    onValueChange = { name = it },
+                                                    label = { Text("Receptnamn") },
+                                                    placeholder = { Text("T.ex. Pannkakor") },
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    singleLine = true,
+                                                    shape = RoundedCornerShape(14.dp)
+                                                )
+                                                if (name.isBlank()) {
+                                                    Text(
+                                                        text = "Ange ett receptnamn för att kunna spara.",
+                                                        color = MaterialTheme.colorScheme.error,
+                                                        style = MaterialTheme.typography.bodySmall
+                                                    )
+                                                }
+
+                                                OutlinedTextField(
+                                                    value = minutes,
+                                                    onValueChange = { minutes = it },
+                                                    label = { Text("Tillagningstid (min)") },
+                                                    placeholder = { Text("T.ex. 30") },
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    singleLine = true,
+                                                    shape = RoundedCornerShape(14.dp)
+                                                )
+
+                                                if (recipeMinutes == null || recipeMinutes <= 0) {
+                                                    Text(
+                                                        text = "Ange tillagningstid för att kunna spara receptet.",
+                                                        color = MaterialTheme.colorScheme.error,
+                                                        style = MaterialTheme.typography.bodySmall
+                                                    )
+                                                }
+
+                                                CategoryDropdown(
+                                                    selectedCategory = selectedCategory,
+                                                    onCategorySelected = { selectedCategory = it }
+                                                )
+
+                                                OutlinedTextField(
+                                                    value = imageUrl,
+                                                    onValueChange = { imageUrl = it },
+                                                    label = { Text("Bildadress (URL)") },
+                                                    placeholder = {
+                                                        Text("Klistra in bildens webbadress")
+                                                    },
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    shape = RoundedCornerShape(14.dp),
+                                                    singleLine = true
+                                                )
+
+                                                Button(
+                                                    onClick = {
+                                                        if (
+                                                            recipeMinutes != null &&
+                                                            recipeMinutes > 0 &&
+                                                            name.isNotBlank() &&
+                                                            url.isNotBlank()
+                                                        ) {
+                                                            viewModel.addWebRecipe(
+                                                                name,
+                                                                recipeMinutes,
+                                                                url,
+                                                                imageUrl,
+                                                                selectedCategory
+                                                            )
+
+                                                            name = ""
+                                                            minutes = ""
+                                                            url = ""
+                                                            imageUrl = ""
+                                                            selectedCategory = "Övrigt"
+                                                            showRecipeFields = false
+                                                            importMessage = ""
+                                                            formMode = null
+                                                            isExpanded = false
+                                                        }
+                                                    },
+                                                    enabled = name.isNotBlank() &&
+                                                            recipeMinutes != null &&
+                                                            recipeMinutes > 0 &&
+                                                            url.isNotBlank(),
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .height(50.dp),
+                                                    shape = RoundedCornerShape(14.dp),
+                                                    colors = ButtonDefaults.buttonColors(
+                                                        containerColor = sage
+                                                    )
+                                                ) {
+                                                    Text("Spara recept")
+                                                }
+                                            }
                                         }
                                     }
+
                                 }
 
                                 // MANUELLT RECEPT
@@ -629,6 +785,13 @@ fun ReceptsamlingenScreen(
                                             singleLine = true,
                                             shape = RoundedCornerShape(14.dp)
                                         )
+                                        if (name.isEmpty()) {
+                                            Text(
+                                                text = "Ange ett receptnamn.",
+                                                color = MaterialTheme.colorScheme.error,
+                                                style = MaterialTheme.typography.bodySmall
+                                            )
+                                        }
 
                                         OutlinedTextField(
                                             value = minutes,
@@ -639,6 +802,13 @@ fun ReceptsamlingenScreen(
                                             singleLine = true,
                                             shape = RoundedCornerShape(14.dp)
                                         )
+                                        if (recipeMinutes == null || recipeMinutes <= 0) {
+                                            Text(
+                                                text = "Ange tillagningstid.",
+                                                color = MaterialTheme.colorScheme.error,
+                                                style = MaterialTheme.typography.bodySmall
+                                            )
+                                        }
 
                                         CategoryDropdown(
                                             selectedCategory = selectedCategory,
@@ -657,6 +827,13 @@ fun ReceptsamlingenScreen(
                                             maxLines = 8,
                                             shape = RoundedCornerShape(14.dp)
                                         )
+                                        if (ingredients.isEmpty()) {
+                                            Text(
+                                                text = "Lägg till receptets ingredienser.",
+                                                color = MaterialTheme.colorScheme.error,
+                                                style = MaterialTheme.typography.bodySmall
+                                            )
+                                        }
 
                                         OutlinedTextField(
                                             value = instructions,
@@ -670,6 +847,13 @@ fun ReceptsamlingenScreen(
                                             maxLines = 10,
                                             shape = RoundedCornerShape(14.dp)
                                         )
+                                        if (instructions.isEmpty()) {
+                                            Text(
+                                                text = "Lägg till tillagningsinstruktioner.",
+                                                color = MaterialTheme.colorScheme.error,
+                                                style = MaterialTheme.typography.bodySmall
+                                            )
+                                        }
 
                                         OutlinedTextField(
                                             value = imageUrl,
