@@ -91,4 +91,12 @@ class ReceptsamlingenViewModel(application: Application) :
     fun getRecipeById(recipeId: Int): Flow<Recipe?> {
         return dao.getById(recipeId)
     }
+
+    fun toggleFavorite(recipe: Recipe) {
+        viewModelScope.launch {
+            dao.update(
+                recipe.copy(isFavorite = !recipe.isFavorite)
+            )
+        }
+    }
 }

@@ -79,6 +79,8 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.HorizontalDivider
 import androidx.navigation.NavHostController
 import androidx.compose.material.icons.filled.Sort
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 
 
 // kortets: fält och delete
@@ -89,6 +91,7 @@ fun RecipeRow(
     minutes: Int,
     imageUrl: String,
     category: String,
+    isFavorite: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -128,8 +131,17 @@ fun RecipeRow(
                 // Kategorin uppe till höger
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
+                    if (isFavorite) {
+                        Text(
+                            text = "⭐",
+                            fontSize = 19.sp
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.weight(1f))
+
                     Surface(
                         shape = RoundedCornerShape(20.dp),
                         color = Color(0xFFE8EEE3)
@@ -865,6 +877,7 @@ fun ReceptsamlingenScreen(
                             minutes = recipe.minutes,
                             imageUrl = recipe.imageUrl,
                             category = recipe.category,
+                            isFavorite = recipe.isFavorite,
                             onClick = {
                                 navController.navigate(
                                     RecipeDetail(recipeId = recipe.id)

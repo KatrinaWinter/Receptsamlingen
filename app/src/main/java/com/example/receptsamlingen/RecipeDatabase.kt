@@ -25,7 +25,8 @@ data class Recipe(
     val imageUrl: String = "",
     val ingredients: String = "",
     val instructions: String = "",
-    val category: String = "Övrigt"
+    val category: String = "Övrigt",
+    val isFavorite: Boolean = false
 )
 
 // Frågorna
@@ -50,7 +51,7 @@ interface RecipeDao {
 
 
 
-@Database(entities = [Recipe::class], version = 5)
+@Database(entities = [Recipe::class], version = 6)
 abstract class RecipeDatabase : RoomDatabase() {
 
     abstract fun recipeDao(): RecipeDao
@@ -66,6 +67,13 @@ abstract class RecipeDatabase : RoomDatabase() {
                 )
             }
         }
+        private val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE recipes ADD COLUMN isFavorite INTEGER NOT NULL DEFAULT 0"
+                )
+            }
+        }
 
         fun get(context: Context): RecipeDatabase =
             instance ?: synchronized(this) {
@@ -74,7 +82,10 @@ abstract class RecipeDatabase : RoomDatabase() {
                     RecipeDatabase::class.java,
                     "recipes.db"
                 )
-                    .addMigrations(MIGRATION_4_5)
+                    .addMigrations(
+                        MIGRATION_4_5,
+                        MIGRATION_5_6
+                    )
                     .fallbackToDestructiveMigration(dropAllTables = true)
                     .build()
                     .also { instance = it }

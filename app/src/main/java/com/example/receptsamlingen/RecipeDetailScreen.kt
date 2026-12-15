@@ -36,6 +36,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 
 @Composable
 fun RecipeDetailScreen(
@@ -286,11 +290,37 @@ fun RecipeDetailScreen(
 
                     } else {
 
-                        Text(
-                            text = recipe!!.name,
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = Color(0xFF354C3B)
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = recipe!!.name,
+                                style = MaterialTheme.typography.headlineMedium,
+                                color = Color(0xFF354C3B),
+                                modifier = Modifier.weight(1f)
+                            )
+
+                            IconButton(
+                                onClick = {
+                                    viewModel.toggleFavorite(recipe!!)
+                                }
+                            ) {
+                                Icon(
+                                    imageVector = if (recipe!!.isFavorite) {
+                                        Icons.Default.Star
+                                    } else {
+                                        Icons.Default.StarBorder
+                                    },
+                                    contentDescription = if (recipe!!.isFavorite) {
+                                        "Ta bort favorit"
+                                    } else {
+                                        "Lägg till favorit"
+                                    },
+                                    tint = Color(0xFFE0A52B)
+                                )
+                            }
+                        }
 
                         Text(
                             text = "Tillagningstid: ${recipe!!.minutes} min",
