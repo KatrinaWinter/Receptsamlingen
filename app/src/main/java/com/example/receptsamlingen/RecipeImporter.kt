@@ -174,9 +174,6 @@ class RecipeImporter {
         val recipe = findRecipeObject(jsonLdBlocks)
             ?: return null
 
-        Log.d("RecipeImport", "Hittade recept: ${recipe.optString("name")}")
-        Log.d("RecipeImport", "TotalTime: ${recipe.optString("totalTime")}")
-
         val name = recipe.optString("name")
         val imageUrl = recipe.optString("image")
 

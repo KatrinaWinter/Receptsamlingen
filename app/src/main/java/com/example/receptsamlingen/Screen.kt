@@ -352,55 +352,6 @@ fun ReceptsamlingenScreen(
                     modifier = Modifier.size(28.dp)
                 )
             }
-            }
-// Tillfälligt test
-        Button(
-            onClick = {
-                Log.d("RecipeImport", "TESTKNAPPEN TRYCKTES!")
-                scope.launch {
-                    val importer = RecipeImporter()
-
-                    val url = "https://www.koket.se/leif_mannerstrom/tillbehor/gronsaker__potatis_och_andra_rotfrukter/gronkalssallad"
-
-                    // 1. Hämta webbsidan
-                    val html = importer.fetchHtml(url)
-
-                    if (html != null) {
-
-                        // 2. Hitta JSON-LD-informationen
-                        val jsonLd = importer.extractJsonLd(html)
-
-                        Log.d("RecipeImport", "Antal JSON-LD-block: ${jsonLd.size}")
-
-                        jsonLd.forEachIndexed { index, block ->
-                            Log.d(
-                                "RecipeImport",
-                                "JSON-LD block $index: ${block.take(300)}"
-                            )
-                        }
-
-                        // 3. Försök tolka receptet
-                        val importedRecipe = importer.parseRecipe(
-                            jsonLdBlocks = jsonLd,
-                            sourceUrl = url
-                        )
-
-                        if (importedRecipe != null) {
-                            Log.d("RecipeImport", "Receptnamn: ${importedRecipe.name}")
-                            Log.d("RecipeImport", "Bild: ${importedRecipe.imageUrl}")
-                            Log.d("RecipeImport", "Tid: ${importedRecipe.minutes} minuter")
-                            Log.d("RecipeImport", "Källadress: ${importedRecipe.sourceUrl}")
-                        } else {
-                            Log.e("RecipeImport", "Kunde inte tolka receptet")
-                        }
-
-                    } else {
-                        Log.e("RecipeImport", "Kunde inte hämta webbsidan")
-                    }
-                }
-            }
-        ) {
-            Text("Testa receptimport")
         }
 
 
