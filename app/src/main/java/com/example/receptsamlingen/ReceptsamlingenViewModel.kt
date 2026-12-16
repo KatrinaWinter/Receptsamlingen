@@ -30,7 +30,7 @@ class ReceptsamlingenViewModel(application: Application) :
         imageUrl: String,
         category: String
     ) {
-        if (name.isBlank() || minutes <= 0 || url.isBlank()) return
+        if (name.isBlank() || url.isBlank()) return
 
         viewModelScope.launch {
             dao.insert(

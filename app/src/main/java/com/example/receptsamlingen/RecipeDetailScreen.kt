@@ -323,7 +323,11 @@ fun RecipeDetailScreen(
                         }
 
                         Text(
-                            text = "Tillagningstid: ${recipe!!.minutes} min",
+                            text = if (recipe!!.minutes > 0) {
+                                "Tillagningstid: ${recipe!!.minutes} min"
+                            } else {
+                                "Tid saknas"
+                            },
                             color = Color(0xFF71866A)
                         )
 

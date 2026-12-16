@@ -172,7 +172,11 @@ fun RecipeRow(
                 )
 
                 Text(
-                    text = "Tillagningstid: $minutes min",
+                    text = if (minutes > 0) {
+                        "Tillagningstid: $minutes min"
+                    } else {
+                        "Tid saknas"
+                    },
                     color = Color(0xFF71866A),
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -235,20 +239,36 @@ fun ReceptsamlingenScreen(
 
         try {
             val importer = RecipeImporter()
-            val html = importer.fetchHtml(url)
+            val cleanedLink = importer.cleanRecipeLink(url)
+
+            if (cleanedLink == null) {
+                importMessage = "Ingen giltig webbadress hittades."
+                showRecipeFields = true
+                return
+            }
+
+            val recipeUrl = cleanedLink.url
+            val html = importer.fetchHtml(recipeUrl)
 
             val importedRecipe = html?.let {
                 val jsonLd = importer.extractJsonLd(it)
-                importer.parseRecipe(jsonLd, url)
+                importer.parseRecipe(jsonLd, recipeUrl)
             }
 
             if (importedRecipe != null) {
+                url = recipeUrl
                 name = importedRecipe.name
                 minutes = importedRecipe.minutes.toString()
                 imageUrl = importedRecipe.imageUrl
                 showRecipeFields = true
                 importMessage = "Receptinformationen hämtades! ✨"
             } else {
+                url = recipeUrl
+
+                if (cleanedLink.suggestedName.isNotBlank()) {
+                    name = cleanedLink.suggestedName
+                }
+
                 showRecipeFields = true
                 importMessage = "Vi kunde inte hämta informationen. Fyll i uppgifterna manuellt."
             }
@@ -332,11 +352,11 @@ fun ReceptsamlingenScreen(
                     modifier = Modifier.size(28.dp)
                 )
             }
-
-// Tillfälligt test
             }
+// Tillfälligt test
         Button(
             onClick = {
+                Log.d("RecipeImport", "TESTKNAPPEN TRYCKTES!")
                 scope.launch {
                     val importer = RecipeImporter()
 
@@ -598,6 +618,9 @@ fun ReceptsamlingenScreen(
                                 // WEBBRECEPT
                                 "web" -> {
                                     Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .verticalScroll(rememberScrollState()),
                                         verticalArrangement = Arrangement.spacedBy(12.dp)
                                     ) {
                                         // Tillbaka-knappen och rubriken behåller vi här
@@ -680,13 +703,6 @@ fun ReceptsamlingenScreen(
                                                     shape = RoundedCornerShape(14.dp)
                                                 )
 
-                                                if (recipeMinutes == null || recipeMinutes <= 0) {
-                                                    Text(
-                                                        text = "Ange tillagningstid för att kunna spara receptet.",
-                                                        color = MaterialTheme.colorScheme.error,
-                                                        style = MaterialTheme.typography.bodySmall
-                                                    )
-                                                }
 
                                                 CategoryDropdown(
                                                     selectedCategory = selectedCategory,
@@ -708,14 +724,12 @@ fun ReceptsamlingenScreen(
                                                 Button(
                                                     onClick = {
                                                         if (
-                                                            recipeMinutes != null &&
-                                                            recipeMinutes > 0 &&
                                                             name.isNotBlank() &&
                                                             url.isNotBlank()
                                                         ) {
                                                             viewModel.addWebRecipe(
                                                                 name,
-                                                                recipeMinutes,
+                                                                recipeMinutes ?: 0,
                                                                 url,
                                                                 imageUrl,
                                                                 selectedCategory
@@ -733,8 +747,6 @@ fun ReceptsamlingenScreen(
                                                         }
                                                     },
                                                     enabled = name.isNotBlank() &&
-                                                            recipeMinutes != null &&
-                                                            recipeMinutes > 0 &&
                                                             url.isNotBlank(),
                                                     modifier = Modifier
                                                         .fillMaxWidth()

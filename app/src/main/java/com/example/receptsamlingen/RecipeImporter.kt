@@ -9,9 +9,33 @@ import android.util.Log
 import org.json.JSONArray
 import org.json.JSONObject
 
+
+data class CleanedRecipeLink(
+    val url: String,
+    val suggestedName: String
+)
 class RecipeImporter {
 
     private val client = OkHttpClient()
+
+    fun cleanRecipeLink(input: String): CleanedRecipeLink? {
+
+        val urlPattern = Regex("""https?://\S+""")
+
+        val match = urlPattern.find(input) ?: return null
+
+        val url = match.value.trimEnd('.', ',', ')')
+
+        val suggestedName = input
+            .substring(0, match.range.first)
+            .substringBefore("|")
+            .trim()
+
+        return CleanedRecipeLink(
+            url = url,
+            suggestedName = suggestedName
+        )
+    }
 
     suspend fun fetchHtml(url: String): String? =
         withContext(Dispatchers.IO) {
