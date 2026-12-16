@@ -88,7 +88,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.Image
 
 
 // kortets: fält och delete
@@ -343,14 +343,21 @@ fun ReceptsamlingenScreen(
         Row(
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("\uD83D\uDCD7", fontSize = 36.sp)
+            Image(
+                painter = painterResource(R.drawable.recipe_logo_icon),
+                contentDescription = "Receptsamlingen",
+                modifier = Modifier.size(78.dp),
+                contentScale = ContentScale.Fit
+            )
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(10.dp))
 
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
                 Text(
-                    text = "Min receptbok",
-                    style = MaterialTheme.typography.headlineMedium,
+                    text = "Receptsamlingen",
+                    style = MaterialTheme.typography.titleLarge,
                     color = darkGreen,
                     fontWeight = FontWeight.Bold
                 )
@@ -360,6 +367,7 @@ fun ReceptsamlingenScreen(
                     color = sage
                 )
             }
+
             IconButton(
                 onClick = {
                     isSearchActive = !isSearchActive
