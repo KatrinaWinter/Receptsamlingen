@@ -84,6 +84,11 @@ import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import android.util.Log
+import androidx.compose.ui.res.painterResource
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
 
 
 // kortets: fält och delete
@@ -123,7 +128,10 @@ fun RecipeRow(
                 modifier = Modifier
                     .size(90.dp)
                     .clip(RoundedCornerShape(12.dp)),
-                contentScale = ContentScale.Crop
+                contentScale = ContentScale.Crop,
+                placeholder = painterResource(R.drawable.recipe_placeholder),
+                error = painterResource(R.drawable.recipe_placeholder),
+                fallback = painterResource(R.drawable.recipe_placeholder)
             )
 
             Spacer(modifier = Modifier.width(14.dp))
@@ -230,6 +238,21 @@ fun ReceptsamlingenScreen(
     var isSearchActive by rememberSaveable { mutableStateOf(false) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var sortOption by rememberSaveable { mutableStateOf("Kortast tillagningstid") }
+
+    val context = LocalContext.current
+
+    val imagePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            imageUrl = uri.toString()
+
+            context.contentResolver.takePersistableUriPermission(
+                uri,
+                android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+            )
+        }
+    }
 
     var showSortMenu by remember { mutableStateOf(false) }
 
@@ -660,16 +683,16 @@ fun ReceptsamlingenScreen(
                                                     onCategorySelected = { selectedCategory = it }
                                                 )
 
-                                                OutlinedTextField(
-                                                    value = imageUrl,
-                                                    onValueChange = { imageUrl = it },
-                                                    label = { Text("Bildadress (URL)") },
-                                                    placeholder = {
-                                                        Text("Klistra in bildens webbadress")
-                                                    },
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                    shape = RoundedCornerShape(14.dp),
-                                                    singleLine = true
+                                                RecipeImagePicker(
+                                                    imageUrl = imageUrl,
+                                                    onImageSelected = { imageUrl = it },
+                                                    onChooseImage = {
+                                                        imagePicker.launch(
+                                                            PickVisualMediaRequest(
+                                                                ActivityResultContracts.PickVisualMedia.ImageOnly
+                                                            )
+                                                        )
+                                                    }
                                                 )
 
                                                 Button(
@@ -818,16 +841,16 @@ fun ReceptsamlingenScreen(
                                             )
                                         }
 
-                                        OutlinedTextField(
-                                            value = imageUrl,
-                                            onValueChange = { imageUrl = it },
-                                            label = { Text("Bildadress (valfritt)") },
-                                            placeholder = {
-                                                Text("Klistra in bildens webbadress")
-                                            },
-                                            modifier = Modifier.fillMaxWidth(),
-                                            singleLine = true,
-                                            shape = RoundedCornerShape(14.dp)
+                                        RecipeImagePicker(
+                                            imageUrl = imageUrl,
+                                            onImageSelected = { imageUrl = it },
+                                            onChooseImage = {
+                                                imagePicker.launch(
+                                                    PickVisualMediaRequest(
+                                                        ActivityResultContracts.PickVisualMedia.ImageOnly
+                                                    )
+                                                )
+                                            }
                                         )
 
                                         Button(

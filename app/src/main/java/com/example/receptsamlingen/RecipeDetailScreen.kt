@@ -32,6 +32,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.ui.platform.LocalContext
@@ -40,6 +43,10 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import com.example.receptsamlingen.ui.theme.LightSage
 
 @Composable
 fun RecipeDetailScreen(
@@ -67,6 +74,19 @@ fun RecipeDetailScreen(
         mutableStateOf(recipe?.imageUrl.orEmpty()) }
     var category by remember(recipe?.id) {
         mutableStateOf(recipe?.category ?: "Övrigt")
+    }
+
+    val imagePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            imageUrl = uri.toString()
+
+            context.contentResolver.takePersistableUriPermission(
+                uri,
+                android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+            )
+        }
     }
 
     Column(
@@ -118,7 +138,24 @@ fun RecipeDetailScreen(
         }
 
         if (recipe != null) {
-            if (recipe!!.imageUrl.isNotBlank()) {
+            if (recipe!!.imageUrl.isBlank()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(220.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(Color.White)
+                        .padding(12.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.recipe_placeholder),
+                        contentDescription = "Standardbild för recept",
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Fit
+                    )
+                }
+            } else {
                 AsyncImage(
                     model = recipe!!.imageUrl,
                     contentDescription = "Bild på ${recipe!!.name}",
@@ -128,23 +165,6 @@ fun RecipeDetailScreen(
                         .clip(RoundedCornerShape(18.dp)),
                     contentScale = ContentScale.Crop
                 )
-            } else {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(220.dp)
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(Color(0xFFE7EDE3)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("\uD83D\uDCDC", fontSize = 42.sp)
-                        Text(
-                            text = "Ingen bild tillagd",
-                            color = Color(0xFF71866A)
-                        )
-                    }
-                }
             }
 
             if (recipe!!.url.isNotBlank()) {
@@ -233,12 +253,16 @@ fun RecipeDetailScreen(
                             minLines = 5
                         )
 
-                        OutlinedTextField(
-                            value = imageUrl,
-                            onValueChange = { imageUrl = it },
-                            label = { Text("Bildadress") },
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(14.dp)
+                        RecipeImagePicker(
+                            imageUrl = imageUrl,
+                            onImageSelected = { imageUrl = it },
+                            onChooseImage = {
+                                imagePicker.launch(
+                                    PickVisualMediaRequest(
+                                        ActivityResultContracts.PickVisualMedia.ImageOnly
+                                    )
+                                )
+                            }
                         )
 
                         Button(
@@ -247,7 +271,7 @@ fun RecipeDetailScreen(
 
                                 if (name.isNotBlank() &&
                                     newMinutes != null &&
-                                    newMinutes > 0
+                                    newMinutes >= 0
                                 ) {
                                     viewModel.updateRecipe(
                                         recipe!!.copy(
@@ -264,7 +288,7 @@ fun RecipeDetailScreen(
                                 }
                             },
                             enabled = name.isNotBlank() &&
-                                    minutes.toIntOrNull()?.let { it > 0 } == true,
+                                    minutes.toIntOrNull()?.let { it >= 0 } == true,
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFF71866A),
