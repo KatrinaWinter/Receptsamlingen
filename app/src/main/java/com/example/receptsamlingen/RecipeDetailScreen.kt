@@ -46,7 +46,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
+import com.example.receptsamlingen.ui.theme.HappyMonkey
 import com.example.receptsamlingen.ui.theme.LightSage
+import androidx.compose.foundation.clickable
+import com.example.receptsamlingen.ui.theme.Paprika
+
 
 @Composable
 fun RecipeDetailScreen(
@@ -61,6 +65,10 @@ fun RecipeDetailScreen(
     var isEditing by remember { mutableStateOf(false) }
     var showDeleteDialog by remember {
         mutableStateOf(false) }
+
+    var showCategoryDialog by remember {
+        mutableStateOf(false)
+    }
 
     var name by remember(recipe?.id) {
         mutableStateOf(recipe?.name.orEmpty()) }
@@ -96,11 +104,12 @@ fun RecipeDetailScreen(
             .verticalScroll(rememberScrollState())
             .safeDrawingPadding()
             .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -111,32 +120,31 @@ fun RecipeDetailScreen(
                 ),
                 contentPadding = PaddingValues(
                     horizontal = 8.dp,
-                    vertical = 10.dp
+                    vertical = 2.dp
                 )
             ) {
-                Text(
-                    text = "◀ Tillbaka till recepten",
-                    fontSize = 14.sp
-                )
-            }
-
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = Color(0xFFE8EEE3)
-            ) {
-                Text(
-                    text = recipe?.category ?: "Övrigt",
-                    color = Color(0xFF52694E),
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier.padding(
-                        horizontal = 14.dp,
-                        vertical = 7.dp
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.wooden_spoon_arrow),
+                        contentDescription = "Tillbaka",
+                        modifier = Modifier.size(56.dp),
+                        contentScale = ContentScale.Fit
                     )
-                )
+
+                    Spacer(modifier = Modifier.width(2.dp))
+
+                    Text(
+                        text = "Tillbaka till recepten",
+                        fontFamily = HappyMonkey,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color(0xFF52694E)
+                    )
+                }
             }
         }
-
         if (recipe != null) {
             if (recipe!!.imageUrl.isBlank()) {
                 Box(
@@ -320,7 +328,10 @@ fun RecipeDetailScreen(
                         ) {
                             Text(
                                 text = recipe!!.name,
-                                style = MaterialTheme.typography.headlineMedium,
+                                fontFamily = HappyMonkey,
+                                fontSize = 24.sp,
+                                fontWeight = FontWeight.Bold,
+                                lineHeight = 29.sp,
                                 color = Color(0xFF354C3B),
                                 modifier = Modifier.weight(1f)
                             )
@@ -346,14 +357,42 @@ fun RecipeDetailScreen(
                             }
                         }
 
-                        Text(
-                            text = if (recipe!!.minutes > 0) {
-                                "Tillagningstid: ${recipe!!.minutes} min"
-                            } else {
-                                "Tid saknas"
-                            },
-                            color = Color(0xFF71866A)
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = if (recipe!!.minutes > 0) {
+                                    "Tillagningstid: ${recipe!!.minutes} min"
+                                } else {
+                                    "Tid saknas"
+                                },
+                                color = Color(0xFF71866A),
+                                fontFamily = HappyMonkey,
+                                fontSize = 13.sp
+                            )
+
+                            Surface(
+                                modifier = Modifier.clickable {
+                                    showCategoryDialog = true
+                                },
+                                shape = RoundedCornerShape(20.dp),
+                                color = Color(0xFFE8EEE3)
+                            ) {
+                                Text(
+                                    text = recipe!!.category,
+                                    color = Color(0xFF52694E),
+                                    fontFamily = HappyMonkey,
+                                    fontSize = 11.sp,
+                                    modifier = Modifier.padding(
+                                        horizontal = 12.dp,
+                                        vertical = 6.dp
+                                    )
+                                )
+                            }
+                        }
+
 
                         HorizontalDivider()
 
@@ -403,6 +442,56 @@ fun RecipeDetailScreen(
                         }
                     }
                 }
+                if (showCategoryDialog && recipe != null) {
+                    AlertDialog(
+                        onDismissRequest = {
+                            showCategoryDialog = false
+                        },
+                        containerColor = Color(0xFFFFFAED),
+                        title = {
+                            Text(
+                                text = "Ändra kategori",
+                                fontFamily = Paprika,
+                                color = Color(0xFF354C3B)
+                            )
+                        },
+                        text = {
+                            Column {
+                                listOf(
+                                    "Vegetariskt",
+                                    "Kyckling",
+                                    "Fisk",
+                                    "Nötkött",
+                                    "Griskött",
+                                    "Dessert",
+                                    "Övrigt"
+                                ).forEach { category ->
+                                    TextButton(
+                                        onClick = {
+                                            viewModel.updateRecipe(
+                                                recipe!!.copy(category = category)
+                                            )
+                                            showCategoryDialog = false
+                                        },
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text(
+                                            text = if (recipe!!.category == category) {
+                                                "✓ $category"
+                                            } else {
+                                                category
+                                            },
+                                            color = Color(0xFF52694E),
+                                            fontFamily = HappyMonkey
+                                        )
+                                    }
+                                }
+                            }
+                        },
+                        confirmButton = {}
+                    )
+                }
+
                 if (showDeleteDialog && recipe != null) {
                     AlertDialog(
                         containerColor = Color(0xFFFFFAED),

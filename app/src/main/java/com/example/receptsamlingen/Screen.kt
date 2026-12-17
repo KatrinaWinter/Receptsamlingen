@@ -89,6 +89,12 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.text.style.TextAlign
+import com.example.receptsamlingen.ui.theme.HappyMonkey
+import com.example.receptsamlingen.ui.theme.Paprika
 
 
 // kortets: fält och delete
@@ -160,8 +166,9 @@ fun RecipeRow(
                         Text(
                             text = category,
                             color = Color(0xFF52694E),
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Medium,
+                            fontFamily = HappyMonkey,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Normal,
                             modifier = Modifier.padding(
                                 horizontal = 10.dp,
                                 vertical = 4.dp
@@ -176,7 +183,8 @@ fun RecipeRow(
                     text = name,
                     color = Color(0xFF354C3B),
                     fontWeight = FontWeight.SemiBold,
-                    style = MaterialTheme.typography.titleMedium
+                    fontFamily = HappyMonkey,
+                    fontSize = 15.sp,
                 )
 
                 Text(
@@ -186,7 +194,8 @@ fun RecipeRow(
                         "Tid saknas"
                     },
                     color = Color(0xFF71866A),
-                    style = MaterialTheme.typography.bodySmall
+                    fontFamily = HappyMonkey,
+                    fontSize = 12.sp
                 )
             }
         }
@@ -306,8 +315,11 @@ fun ReceptsamlingenScreen(
             recipe.name.contains(searchQuery, ignoreCase = true)
         }
         .filter { recipe ->
-            selectedCategoryFilter == "Alla kategorier" ||
-                    recipe.category == selectedCategoryFilter
+            when (selectedCategoryFilter) {
+                "Alla kategorier" -> true
+                "Favoriter" -> recipe.isFavorite
+                else -> recipe.category == selectedCategoryFilter
+            }
         }
         .let { list ->
             when (sortOption) {
@@ -323,7 +335,6 @@ fun ReceptsamlingenScreen(
                 else -> list
             }
         }
-
     val cream = Color(0xFFFFF8EF)
     val sage = Color(0xFF71866A)
     val darkGreen = Color(0xFF354C3B)
@@ -932,27 +943,14 @@ fun ReceptsamlingenScreen(
                 text = if (selectedCategoryFilter == "Alla kategorier") {
                     "${filteredRecipes.size} recept"
                 } else {
-                    "${filteredRecipes.size} av ${recipes.size}"
+                    "${filteredRecipes.size} av ${recipes.size} $selectedCategoryFilter"
                 },
-                color = sage
+                color = Color(0xFF8A8175),
+                fontFamily = HappyMonkey,
+                fontSize = 12.sp
             )
 
-            if (selectedCategoryFilter != "Alla kategorier") {
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = Color(0xFFE8EEE3)
-                ) {
-                    Text(
-                        text = selectedCategoryFilter,
-                        color = Color(0xFF52694E),
-                        fontSize = 10.sp,
-                        modifier = Modifier.padding(
-                            horizontal = 8.dp,
-                            vertical = 4.dp
-                        )
-                    )
-                }
-            }
+
 
             Spacer(modifier = Modifier.weight(1f))
 
@@ -968,102 +966,198 @@ fun ReceptsamlingenScreen(
                     )
                 }
 
-                DropdownMenu(
-                    expanded = showSortMenu,
-                    onDismissRequest = { showSortMenu = false },
-                    containerColor = MaterialTheme.colorScheme.surface
-                ) {
-                    // SORTERING
-                    DropdownMenuItem(
-                        text = {
-                            Text("SORTERA EFTER", color = sage)
+
+                if (showSortMenu) {
+                    AlertDialog(
+                        onDismissRequest = {
+                            showSortMenu = false
                         },
-                        onClick = {},
-                        enabled = false
-                    )
-
-                    listOf(
-                        "Kortast tillagningstid",
-                        "Längst tillagningstid",
-                        "Namn A–Ö"
-                    ).forEach { option ->
-                        DropdownMenuItem(
-                            text = {
-                                Text(option, color = darkGreen)
-                            },
-                            onClick = {
-                                sortOption = option
-                                showSortMenu = false
-                            }
-                        )
-                    }
-
-                    HorizontalDivider()
-
-                    // KATEGORIER
-                    DropdownMenuItem(
-                        text = {
-                            Text("FILTRERA KATEGORI", color = sage)
+                        containerColor = Color(0xFFFFFAED),
+                        shape = RoundedCornerShape(28.dp),
+                        title = {
+                            Text(
+                                text = "Visa recept",
+                                fontFamily = Paprika,
+                                color = Color(0xFF354C3B),
+                                fontSize = 23.sp
+                            )
                         },
-                        onClick = {},
-                        enabled = false
-                    )
-
-                    listOf(
-                        "Alla kategorier",
-                        "Vegetariskt",
-                        "Kyckling",
-                        "Fisk",
-                        "Nötkött",
-                        "Griskött",
-                        "Dessert",
-                        "Övrigt"
-                    ).forEach { category ->
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    text = if (selectedCategoryFilter == category) {
-                                        "✓ $category"
-                                    } else {
-                                        category
-                                    },
-                                    color = darkGreen
+                        text = {
+                            Column(
+                                modifier = Modifier.verticalScroll(
+                                    rememberScrollState()
                                 )
-                            },
-                            onClick = {
-                                selectedCategoryFilter = category
-                                showSortMenu = false
+                            ) {
+                                // SORTERING
+                                Text(
+                                    text = "SORTERA EFTER",
+                                    fontFamily = Paprika,
+                                    fontSize = 15.sp,
+                                    color = Color(0xFF71866A),
+                                    modifier = Modifier.padding(
+                                        bottom = 8.dp
+                                    )
+                                )
+
+                                listOf(
+                                    "Kortast tillagningstid",
+                                    "Längst tillagningstid",
+                                    "Namn A–Ö"
+                                ).forEach { option ->
+                                    TextButton(
+                                        onClick = {
+                                            sortOption = option
+                                            showSortMenu = false
+                                        },
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween
+                                        ) {
+                                            Text(
+                                                text = option,
+                                                fontFamily = HappyMonkey,
+                                                color = Color(0xFF52694E),
+                                                fontSize = 14.sp
+                                            )
+
+                                            if (sortOption == option) {
+                                                Text(
+                                                    text = "✓",
+                                                    color = Color(0xFF52694E)
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(vertical = 12.dp),
+                                    color = Color(0xFFD8D0C4)
+                                )
+
+                                // FILTRERING
+                                Text(
+                                    text = "FILTRERA KATEGORI",
+                                    fontFamily = Paprika,
+                                    fontSize = 15.sp,
+                                    color = Color(0xFF71866A),
+                                    modifier = Modifier.padding(
+                                        bottom = 8.dp
+                                    )
+                                )
+
+                                listOf(
+                                    "Alla kategorier",
+                                    "Favoriter",
+                                    "Vegetariskt",
+                                    "Kyckling",
+                                    "Fisk",
+                                    "Nötkött",
+                                    "Griskött",
+                                    "Dessert",
+                                    "Övrigt"
+                                ).forEach { category ->
+                                    TextButton(
+                                        onClick = {
+                                            selectedCategoryFilter = category
+                                            showSortMenu = false
+                                        },
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween
+                                        ) {
+                                            Text(
+                                                text = category,
+                                                fontFamily = HappyMonkey,
+                                                color = Color(0xFF52694E),
+                                                fontSize = 14.sp
+                                            )
+
+                                            if (selectedCategoryFilter == category) {
+                                                Text(
+                                                    text = "✓",
+                                                    color = Color(0xFF52694E)
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
                             }
-                        )
-                    }
+                        },
+                        confirmButton = {}
+                    )
                 }
+
             }
         }
 
-                // Recipe list
-                LazyColumn(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    items(
-                        items = filteredRecipes,
-                        key = { recipe -> recipe.id }
-                    ) { recipe ->
-                        RecipeRow(
-                            id = recipe.id,
-                            name = recipe.name,
-                            minutes = recipe.minutes,
-                            imageUrl = recipe.imageUrl,
-                            category = recipe.category,
-                            isFavorite = recipe.isFavorite,
-                            onClick = {
-                                navController.navigate(
-                                    RecipeDetail(recipeId = recipe.id)
-                                )
-                            }
+        // Recipe list
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            if (filteredRecipes.isEmpty()) {
+
+                item {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 40.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Image(
+                            painter = painterResource(R.drawable.recipe_logo_icon),
+                            contentDescription = "Receptsamlingens illustration",
+                            modifier = Modifier.size(150.dp),
+                            contentScale = ContentScale.Fit
+                        )
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        Text(
+                            text = "Här börjar din receptsamling!",
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF354C3B),
+                            textAlign = TextAlign.Center
+                        )
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        Text(
+                            text = "Dina sparade recept visas här. ",
+                            fontSize = 15.sp,
+                            color = Color(0xFF71816C),
+                            textAlign = TextAlign.Center
                         )
                     }
                 }
+
+            } else {
+                items(
+                    items = filteredRecipes,
+                    key = { recipe -> recipe.id }
+                ) { recipe ->
+                    RecipeRow(
+                        id = recipe.id,
+                        name = recipe.name,
+                        minutes = recipe.minutes,
+                        imageUrl = recipe.imageUrl,
+                        category = recipe.category,
+                        isFavorite = recipe.isFavorite,
+                        onClick = {
+                            navController.navigate(
+                                RecipeDetail(recipeId = recipe.id)
+                            )
+                        }
+                    )
+                }
+            }
+        }
             }
         }
 
