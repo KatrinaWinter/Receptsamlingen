@@ -19,24 +19,29 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.unit.sp
+import com.example.receptsamlingen.ui.theme.HappyMonkey
+
 
 @Composable
 fun RecipeImagePicker(
     imageUrl: String,
     onImageSelected: (String) -> Unit,
     onChooseImage: () -> Unit
-){
+) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        // Bildförhandsvisning
         if (imageUrl.isNotBlank()) {
             AsyncImage(
                 model = imageUrl,
                 contentDescription = "Vald receptbild",
                 modifier = Modifier
                     .size(140.dp)
-                    .clip(RoundedCornerShape(16.dp)),
+                    .clip(RoundedCornerShape(18.dp)),
                 contentScale = ContentScale.Crop
             )
         } else {
@@ -45,51 +50,90 @@ fun RecipeImagePicker(
                 contentDescription = "Standardbild för recept",
                 modifier = Modifier
                     .size(140.dp)
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(18.dp))
                     .background(Color.White)
                     .padding(8.dp),
                 contentScale = ContentScale.Fit
             )
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(10.dp))
 
+        // Byt bild
         OutlinedButton(
-            onClick = onChooseImage
+            onClick = onChooseImage,
+            shape = RoundedCornerShape(25.dp),
+            colors = ButtonDefaults.outlinedButtonColors(
+                contentColor = Color(0xFF52694E)
+            ),
+            border = BorderStroke(
+                1.dp,
+                Color(0xFFB8C6B0)
+            )
         ) {
             Icon(
                 imageVector = Icons.Default.AddPhotoAlternate,
                 contentDescription = null
             )
+
             Spacer(modifier = Modifier.width(8.dp))
+
             Text(
-                if (imageUrl.isBlank()) "Välj bild" else "Byt bild"
+                text = if (imageUrl.isBlank()) "Välj bild" else "Byt bild",
+                fontFamily = HappyMonkey,
+                fontSize = 13.sp
             )
         }
 
-        var showUrlField by remember { mutableStateOf(false) }
-        var imageUrlInput by remember { mutableStateOf("") }
+        var showUrlField by remember {
+            mutableStateOf(false)
+        }
 
+        var imageUrlInput by remember {
+            mutableStateOf("")
+        }
+
+        // Lägg till via webbadress
         TextButton(
             onClick = {
                 showUrlField = !showUrlField
                 imageUrlInput = ""
             }
         ) {
-            Text("Lägg till bild via webbadress")
+            Text(
+                text = "Lägg till bild via webbadress",
+                fontFamily = HappyMonkey,
+                fontSize = 14.sp,
+                color = Color(0xFF71866A)
+            )
         }
 
         AnimatedVisibility(visible = showUrlField) {
             Column(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 OutlinedTextField(
                     value = imageUrlInput,
                     onValueChange = { imageUrlInput = it },
-                    label = { Text("Bildadress (URL)") },
-                    placeholder = {
-                        Text("Klistra in bildens webbadress")
+                    label = {
+                        Text(
+                            "Bildadress (URL)",
+                            fontFamily = HappyMonkey,
+                            fontSize = 13.sp
+                        )
                     },
+                    placeholder = {
+                        Text(
+                            "Klistra in bildens webbadress",
+                            fontFamily = HappyMonkey,
+                            fontSize = 13.sp
+                        )
+                    },
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(
+                        fontFamily = HappyMonkey,
+                        color = Color(0xFF354C3B)
+                    ),
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp)
@@ -100,11 +144,22 @@ fun RecipeImagePicker(
                         onImageSelected(imageUrlInput.trim())
                         showUrlField = false
                     },
-                    enabled = imageUrlInput.isNotBlank()
+                    enabled = imageUrlInput.isNotBlank(),
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(25.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFFE8EEE3),
+                        contentColor = Color(0xFF52694E)
+                    )
                 ) {
-                    Text("Använd bildadress")
+                    Text(
+                        "Använd bildadress",
+                        fontFamily = HappyMonkey,
+                        fontSize = 13.sp
+                    )
                 }
             }
         }
     }
 }
+

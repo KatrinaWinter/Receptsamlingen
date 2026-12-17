@@ -543,11 +543,9 @@ fun ReceptsamlingenScreen(
                                                     verticalArrangement =
                                                         Arrangement.spacedBy(8.dp)
                                                 ) {
-                                                    Icon(
-                                                        imageVector = Icons.Default.Language,
-                                                        contentDescription = null,
-                                                        tint = sage,
-                                                        modifier = Modifier.size(30.dp)
+                                                    Text(
+                                                        text = "\uD83D\uDD17",
+                                                        fontSize = 30.sp
                                                     )
 
                                                     Text(
@@ -557,7 +555,7 @@ fun ReceptsamlingenScreen(
                                                     )
 
                                                     Text(
-                                                        text = "Spara en länk till ett recept på nätet.",
+                                                        text = "Hämta recept via länk.",
                                                         color = sage,
                                                         style = MaterialTheme.typography.bodySmall
                                                     )
@@ -578,11 +576,9 @@ fun ReceptsamlingenScreen(
                                                     verticalArrangement =
                                                         Arrangement.spacedBy(8.dp)
                                                 ) {
-                                                    Icon(
-                                                        imageVector = Icons.Default.MenuBook,
-                                                        contentDescription = null,
-                                                        tint = sage,
-                                                        modifier = Modifier.size(30.dp)
+                                                    Text(
+                                                        text = "📜",
+                                                        fontSize = 30.sp
                                                     )
 
                                                     Text(
@@ -592,7 +588,7 @@ fun ReceptsamlingenScreen(
                                                     )
 
                                                     Text(
-                                                        text = "Skriv in ingredienser och instruktioner själv.",
+                                                        text = "Lägg in receptet själv.",
                                                         color = sage,
                                                         style = MaterialTheme.typography.bodySmall
                                                     )
@@ -630,8 +626,25 @@ fun ReceptsamlingenScreen(
                                                 showRecipeFields = false
                                                 importMessage = ""
                                             },
-                                            label = { Text("Webbadress") },
-                                            placeholder = { Text("https://...") },
+                                            label = {
+                                                Text(
+                                                    "Webbadress",
+                                                    fontFamily = HappyMonkey,
+                                                    fontSize = 13.sp,
+                                                    color = Color(0xFF71866A)
+                                                )
+                                            },
+                                            placeholder = {
+                                                Text(
+                                                    "Klistra in receptets länk",
+                                                    fontFamily = HappyMonkey,
+                                                    fontSize = 13.sp
+                                                )
+                                            },
+                                            textStyle = MaterialTheme.typography.bodyMedium.copy(
+                                                fontFamily = HappyMonkey,
+                                                color = Color(0xFF354C3B)
+                                            ),
                                             modifier = Modifier.fillMaxWidth(),
                                             singleLine = true,
                                             shape = RoundedCornerShape(14.dp)
@@ -647,21 +660,29 @@ fun ReceptsamlingenScreen(
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .height(50.dp),
-                                            shape = RoundedCornerShape(14.dp),
+                                            shape = RoundedCornerShape(25.dp),
                                             colors = ButtonDefaults.buttonColors(
-                                                containerColor = sage
+                                                containerColor = Color(0xFF71866A),
+                                                contentColor = Color.White
                                             )
                                         ) {
                                             Text(
-                                                if (isImporting) "Hämtar recept..."
-                                                else "Hämta receptinformation"
+                                                text = if (isImporting) {
+                                                    "Hämtar recept..."
+                                                } else {
+                                                    "Hämta receptinformation"
+                                                },
+                                                fontFamily = HappyMonkey,
+                                                fontSize = 14.sp
                                             )
                                         }
 
                                         if (importMessage.isNotBlank()) {
                                             Text(
                                                 text = importMessage,
-                                                color = sage
+                                                fontFamily = HappyMonkey,
+                                                fontSize = 13.sp,
+                                                color = Color(0xFF71866A)
                                             )
                                         }
 
@@ -672,25 +693,61 @@ fun ReceptsamlingenScreen(
                                                 OutlinedTextField(
                                                     value = name,
                                                     onValueChange = { name = it },
-                                                    label = { Text("Receptnamn") },
-                                                    placeholder = { Text("T.ex. Pannkakor") },
+                                                    label = {
+                                                        Text(
+                                                            "Receptnamn",
+                                                            fontFamily = HappyMonkey,
+                                                            fontSize = 13.sp,
+                                                            color = Color(0xFF71866A)
+                                                        )
+                                                    },
+                                                    placeholder = {
+                                                        Text(
+                                                            "T.ex. Pannkakor",
+                                                            fontFamily = HappyMonkey,
+                                                            fontSize = 13.sp
+                                                        )
+                                                    },
+                                                    textStyle = MaterialTheme.typography.bodyMedium.copy(
+                                                        fontFamily = HappyMonkey,
+                                                        color = Color(0xFF354C3B)
+                                                    ),
                                                     modifier = Modifier.fillMaxWidth(),
                                                     singleLine = true,
                                                     shape = RoundedCornerShape(14.dp)
                                                 )
+
                                                 if (name.isBlank()) {
                                                     Text(
                                                         text = "Ange ett receptnamn för att kunna spara.",
-                                                        color = MaterialTheme.colorScheme.error,
-                                                        style = MaterialTheme.typography.bodySmall
+                                                        fontFamily = HappyMonkey,
+                                                        fontSize = 12.sp,
+                                                        color = Color(0xFFB65C50)
                                                     )
                                                 }
 
                                                 OutlinedTextField(
                                                     value = minutes,
                                                     onValueChange = { minutes = it },
-                                                    label = { Text("Tillagningstid (min)") },
-                                                    placeholder = { Text("T.ex. 30") },
+                                                    label = {
+                                                        Text(
+                                                            "Tillagningstid (min)",
+                                                            fontFamily = HappyMonkey,
+                                                            fontSize = 13.sp,
+                                                            color = Color(0xFF71866A)
+                                                        )
+                                                    },
+                                                    placeholder = {
+                                                        Text(
+                                                            "T.ex. 30",
+                                                            fontFamily = HappyMonkey,
+                                                            fontSize = 13.sp
+                                                        )
+                                                    },
+                                                    textStyle = MaterialTheme.typography.bodyMedium.copy(
+                                                        fontFamily = HappyMonkey,
+                                                        color = Color(0xFF354C3B)
+                                                    ),
                                                     modifier = Modifier.fillMaxWidth(),
                                                     singleLine = true,
                                                     shape = RoundedCornerShape(14.dp)
@@ -744,12 +801,17 @@ fun ReceptsamlingenScreen(
                                                     modifier = Modifier
                                                         .fillMaxWidth()
                                                         .height(50.dp),
-                                                    shape = RoundedCornerShape(14.dp),
+                                                    shape = RoundedCornerShape(25.dp),
                                                     colors = ButtonDefaults.buttonColors(
-                                                        containerColor = sage
+                                                        containerColor = Color(0xFF71866A),
+                                                        contentColor = Color.White
                                                     )
                                                 ) {
-                                                    Text("Spara recept")
+                                                    Text(
+                                                        "Spara recept",
+                                                        fontFamily = HappyMonkey,
+                                                        fontSize = 14.sp
+                                                    )
                                                 }
                                             }
                                         }
@@ -758,6 +820,7 @@ fun ReceptsamlingenScreen(
                                 }
 
                                 // MANUELLT RECEPT
+
                                 "manual" -> {
                                     Column(
                                         modifier = Modifier
@@ -770,48 +833,93 @@ fun ReceptsamlingenScreen(
                                         ) {
                                             Icon(
                                                 Icons.Default.ArrowBack,
-                                                contentDescription = null
+                                                contentDescription = null,
+                                                tint = Color(0xFF71866A)
                                             )
-                                            Text("Tillbaka till valen")
+                                            Text(
+                                                "Tillbaka till valen",
+                                                fontFamily = HappyMonkey,
+                                                fontSize = 13.sp,
+                                                color = Color(0xFF71866A)
+                                            )
                                         }
 
                                         Text(
                                             text = "Skriv in ditt recept",
-                                            color = darkGreen,
-                                            style = MaterialTheme.typography.titleMedium
+                                            color = Color(0xFF354C3B),
+                                            fontFamily = Paprika,
+                                            fontSize = 21.sp
                                         )
 
                                         OutlinedTextField(
                                             value = name,
                                             onValueChange = { name = it },
-                                            label = { Text("Receptnamn") },
-                                            placeholder = { Text("T.ex. Mormors köttbullar") },
+                                            label = {
+                                                Text(
+                                                    "Receptnamn",
+                                                    fontFamily = HappyMonkey,
+                                                    fontSize = 13.sp,
+                                                    color = Color(0xFF71866A)
+                                                )
+                                            },
+                                            placeholder = {
+                                                Text(
+                                                    "T.ex. Mormors köttbullar",
+                                                    fontFamily = HappyMonkey,
+                                                    fontSize = 13.sp
+                                                )
+                                            },
+                                            textStyle = MaterialTheme.typography.bodyMedium.copy(
+                                                fontFamily = HappyMonkey,
+                                                color = Color(0xFF354C3B)
+                                            ),
                                             modifier = Modifier.fillMaxWidth(),
                                             singleLine = true,
                                             shape = RoundedCornerShape(14.dp)
                                         )
+
                                         if (name.isEmpty()) {
                                             Text(
                                                 text = "Ange ett receptnamn.",
-                                                color = MaterialTheme.colorScheme.error,
-                                                style = MaterialTheme.typography.bodySmall
+                                                fontFamily = HappyMonkey,
+                                                fontSize = 12.sp,
+                                                color = Color(0xFFB65C50)
                                             )
                                         }
 
                                         OutlinedTextField(
                                             value = minutes,
                                             onValueChange = { minutes = it },
-                                            label = { Text("Tillagningstid (min)") },
-                                            placeholder = { Text("T.ex. 45") },
+                                            label = {
+                                                Text(
+                                                    "Tillagningstid (min)",
+                                                    fontFamily = HappyMonkey,
+                                                    fontSize = 13.sp,
+                                                    color = Color(0xFF71866A)
+                                                )
+                                            },
+                                            placeholder = {
+                                                Text(
+                                                    "T.ex. 45",
+                                                    fontFamily = HappyMonkey,
+                                                    fontSize = 13.sp
+                                                )
+                                            },
+                                            textStyle = MaterialTheme.typography.bodyMedium.copy(
+                                                fontFamily = HappyMonkey,
+                                                color = Color(0xFF354C3B)
+                                            ),
                                             modifier = Modifier.fillMaxWidth(),
                                             singleLine = true,
                                             shape = RoundedCornerShape(14.dp)
                                         )
+
                                         if (recipeMinutes == null || recipeMinutes <= 0) {
                                             Text(
                                                 text = "Ange tillagningstid.",
-                                                color = MaterialTheme.colorScheme.error,
-                                                style = MaterialTheme.typography.bodySmall
+                                                fontFamily = HappyMonkey,
+                                                fontSize = 12.sp,
+                                                color = Color(0xFFB65C50)
                                             )
                                         }
 
@@ -823,40 +931,74 @@ fun ReceptsamlingenScreen(
                                         OutlinedTextField(
                                             value = ingredients,
                                             onValueChange = { ingredients = it },
-                                            label = { Text("Ingredienser") },
-                                            placeholder = {
-                                                Text("Skriv ingredienserna här...")
+                                            label = {
+                                                Text(
+                                                    "Ingredienser",
+                                                    fontFamily = HappyMonkey,
+                                                    fontSize = 13.sp,
+                                                    color = Color(0xFF71866A)
+                                                )
                                             },
+                                            placeholder = {
+                                                Text(
+                                                    "Skriv ingredienserna här...",
+                                                    fontFamily = HappyMonkey,
+                                                    fontSize = 13.sp
+                                                )
+                                            },
+                                            textStyle = MaterialTheme.typography.bodyMedium.copy(
+                                                fontFamily = HappyMonkey,
+                                                color = Color(0xFF354C3B)
+                                            ),
                                             modifier = Modifier.fillMaxWidth(),
                                             minLines = 4,
                                             maxLines = 8,
                                             shape = RoundedCornerShape(14.dp)
                                         )
+
                                         if (ingredients.isEmpty()) {
                                             Text(
                                                 text = "Lägg till receptets ingredienser.",
-                                                color = MaterialTheme.colorScheme.error,
-                                                style = MaterialTheme.typography.bodySmall
+                                                fontFamily = HappyMonkey,
+                                                fontSize = 12.sp,
+                                                color = Color(0xFFB65C50)
                                             )
                                         }
 
                                         OutlinedTextField(
                                             value = instructions,
                                             onValueChange = { instructions = it },
-                                            label = { Text("Instruktioner") },
-                                            placeholder = {
-                                                Text("Beskriv hur receptet tillagas...")
+                                            label = {
+                                                Text(
+                                                    "Instruktioner",
+                                                    fontFamily = HappyMonkey,
+                                                    fontSize = 13.sp,
+                                                    color = Color(0xFF71866A)
+                                                )
                                             },
+                                            placeholder = {
+                                                Text(
+                                                    "Beskriv hur receptet tillagas...",
+                                                    fontFamily = HappyMonkey,
+                                                    fontSize = 13.sp
+                                                )
+                                            },
+                                            textStyle = MaterialTheme.typography.bodyMedium.copy(
+                                                fontFamily = HappyMonkey,
+                                                color = Color(0xFF354C3B)
+                                            ),
                                             modifier = Modifier.fillMaxWidth(),
                                             minLines = 5,
                                             maxLines = 10,
                                             shape = RoundedCornerShape(14.dp)
                                         )
+
                                         if (instructions.isEmpty()) {
                                             Text(
                                                 text = "Lägg till tillagningsinstruktioner.",
-                                                color = MaterialTheme.colorScheme.error,
-                                                style = MaterialTheme.typography.bodySmall
+                                                fontFamily = HappyMonkey,
+                                                fontSize = 12.sp,
+                                                color = Color(0xFFB65C50)
                                             )
                                         }
 
@@ -908,15 +1050,21 @@ fun ReceptsamlingenScreen(
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .height(50.dp),
-                                            shape = RoundedCornerShape(14.dp),
+                                            shape = RoundedCornerShape(25.dp),
                                             colors = ButtonDefaults.buttonColors(
-                                                containerColor = sage
+                                                containerColor = Color(0xFF71866A),
+                                                contentColor = Color.White
                                             )
                                         ) {
-                                            Text("Spara recept")
+                                            Text(
+                                                "Spara recept",
+                                                fontFamily = HappyMonkey,
+                                                fontSize = 14.sp
+                                            )
                                         }
                                     }
                                 }
+
                             }
                         }
                     }
@@ -1162,6 +1310,8 @@ fun ReceptsamlingenScreen(
         }
 
 
+
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CategoryDropdown(
@@ -1190,7 +1340,18 @@ fun CategoryDropdown(
             value = selectedCategory,
             onValueChange = {},
             readOnly = true,
-            label = { Text("Kategori") },
+            label = {
+                Text(
+                    text = "Kategori",
+                    fontFamily = HappyMonkey,
+                    fontSize = 13.sp,
+                    color = Color(0xFF71866A)
+                )
+            },
+            textStyle = MaterialTheme.typography.bodyMedium.copy(
+                fontFamily = HappyMonkey,
+                color = Color(0xFF354C3B)
+            ),
             trailingIcon = {
                 ExposedDropdownMenuDefaults.TrailingIcon(
                     expanded = expanded
@@ -1205,16 +1366,18 @@ fun CategoryDropdown(
         ExposedDropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            modifier = Modifier.background(
-                MaterialTheme.colorScheme.surface
-            )
+            modifier = Modifier.background(Color(0xFFFFF8EF))
         ) {
             categories.forEach { category ->
                 DropdownMenuItem(
-                    text = { Text(
-                        text = category,
-                        color = MaterialTheme.colorScheme.onSurface
-                    ) },
+                    text = {
+                        Text(
+                            text = category,
+                            fontFamily = HappyMonkey,
+                            fontSize = 14.sp,
+                            color = Color(0xFF354C3B)
+                        )
+                    },
                     onClick = {
                         onCategorySelected(category)
                         expanded = false
