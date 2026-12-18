@@ -460,7 +460,9 @@ fun RecipeDetailScreen(
 
                             Text(text = recipe!!.ingredients.ifBlank {
                                 "Ingredienser finns i originalreceptet på webben."
-                            })
+                            },
+                                color = MaterialTheme.colorScheme.onSurface,
+                                fontFamily = HappyMonkey)
 
                             HorizontalDivider()
 
@@ -472,7 +474,9 @@ fun RecipeDetailScreen(
 
                             Text(text = recipe!!.instructions.ifBlank {
                                 "Instruktionerna finns i originalreceptet på webben."
-                            })
+                            },
+                                color = MaterialTheme.colorScheme.onSurface,
+                                fontFamily = HappyMonkey)
 
 
                             Box(
@@ -534,7 +538,7 @@ fun RecipeDetailScreen(
                             onDismissRequest = {
                                 showCategoryDialog = false
                             },
-                            containerColor = Color(0xFFFFFAED),
+                            containerColor = MaterialTheme.colorScheme.surface,
                             title = {
                                 Text(
                                     text = "Ändra kategori",
@@ -581,9 +585,9 @@ fun RecipeDetailScreen(
 
                     if (showDeleteDialog && recipe != null) {
                         AlertDialog(
-                            containerColor = Color(0xFFFFFAED),
-                            titleContentColor = Color(0xFF344638),
-                            textContentColor = Color(0xFF52604F),
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            titleContentColor = MaterialTheme.colorScheme.onSurface,
+                            textContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                             onDismissRequest = {
                                 showDeleteDialog = false
                             },

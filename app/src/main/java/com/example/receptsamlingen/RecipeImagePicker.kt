@@ -143,7 +143,7 @@ fun RecipeImagePicker(
                         )
                     }
                 },
-                containerColor = Color(0xFFFFF8EF),
+                containerColor = MaterialTheme.colorScheme.surface,
                 shape = RoundedCornerShape(20.dp)
             )
         }
@@ -240,8 +240,26 @@ fun RecipeImagePicker(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(25.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFFE8EEE3),
-                        contentColor = MaterialTheme.colorScheme.onSurface
+                        containerColor = if (darkTheme) {
+                            Color(0xFF71866A)
+                        } else {
+                            Color(0xFFE8EEE3)
+                        },
+                        contentColor = if (darkTheme) {
+                            Color(0xFFFFF8EF)
+                        } else {
+                            Color(0xFF52694E)
+                        },
+                        disabledContainerColor = if (darkTheme) {
+                            Color(0xFF354C3B)
+                        } else {
+                            Color(0xFFE8EEE3)
+                        },
+                        disabledContentColor = if (darkTheme) {
+                            Color(0xFF9BAA95)
+                        } else {
+                            Color(0xFF71866A)
+                        }
                     )
                 ) {
                     Text(
