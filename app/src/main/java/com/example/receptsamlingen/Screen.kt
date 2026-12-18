@@ -90,6 +90,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.text.style.TextAlign
@@ -110,13 +111,25 @@ fun RecipeRow(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val darkTheme = isSystemInDarkTheme()
+
+    val cream = MaterialTheme.colorScheme.background
+    val sage = MaterialTheme.colorScheme.primary
+    val darkGreen = MaterialTheme.colorScheme.onBackground
+    val cardColor = if (darkTheme) {
+        MaterialTheme.colorScheme.surface
+    } else {
+        Color.White
+    }
+    val secondaryText = MaterialTheme.colorScheme.onSurfaceVariant
+
     Card(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
-            containerColor = Color.White
+            containerColor = cardColor
         ),
         elevation = CardDefaults.cardElevation(
             defaultElevation = 2.dp
@@ -161,11 +174,19 @@ fun RecipeRow(
 
                     Surface(
                         shape = RoundedCornerShape(20.dp),
-                        color = Color(0xFFE8EEE3)
+                        color = if (darkTheme) {
+                            Color(0xFF52694E) // Dämpad skogsgrön i mörkt läge
+                        } else {
+                            Color(0xFFE8EEE3) // Ljus salviagrön i ljust läge
+                        }
                     ) {
                         Text(
                             text = category,
-                            color = Color(0xFF52694E),
+                            color = if (darkTheme) {
+                                Color(0xFFFFF8EF) // Varm cremefärg
+                            } else {
+                                Color(0xFF52694E) // Mörkgrön text
+                            },
                             fontFamily = HappyMonkey,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Normal,
@@ -181,7 +202,7 @@ fun RecipeRow(
 
                 Text(
                     text = name,
-                    color = Color(0xFF354C3B),
+                    color = darkGreen,
                     fontWeight = FontWeight.SemiBold,
                     fontFamily = HappyMonkey,
                     fontSize = 15.sp,
@@ -193,7 +214,7 @@ fun RecipeRow(
                     } else {
                         "Tid saknas"
                     },
-                    color = Color(0xFF71866A),
+                    color = sage,
                     fontFamily = HappyMonkey,
                     fontSize = 12.sp
                 )
@@ -335,9 +356,17 @@ fun ReceptsamlingenScreen(
                 else -> list
             }
         }
-    val cream = Color(0xFFFFF8EF)
-    val sage = Color(0xFF71866A)
-    val darkGreen = Color(0xFF354C3B)
+    val darkTheme = isSystemInDarkTheme()
+
+    val cream = MaterialTheme.colorScheme.background
+    val sage = MaterialTheme.colorScheme.primary
+    val darkGreen = MaterialTheme.colorScheme.onBackground
+    val cardColor = if (darkTheme) {
+        MaterialTheme.colorScheme.surface
+    } else {
+        Color.White
+    }
+    val secondaryText = MaterialTheme.colorScheme.onSurfaceVariant
 
 
 
@@ -424,7 +453,7 @@ fun ReceptsamlingenScreen(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(
-                containerColor = Color.White
+                containerColor = cardColor
             ),
             elevation = CardDefaults.cardElevation(
                 defaultElevation = 2.dp
@@ -631,7 +660,7 @@ fun ReceptsamlingenScreen(
                                                     "Webbadress",
                                                     fontFamily = HappyMonkey,
                                                     fontSize = 13.sp,
-                                                    color = Color(0xFF71866A)
+                                                    color = sage
                                                 )
                                             },
                                             placeholder = {
@@ -643,7 +672,7 @@ fun ReceptsamlingenScreen(
                                             },
                                             textStyle = MaterialTheme.typography.bodyMedium.copy(
                                                 fontFamily = HappyMonkey,
-                                                color = Color(0xFF354C3B)
+                                                color = darkGreen
                                             ),
                                             modifier = Modifier.fillMaxWidth(),
                                             singleLine = true,
@@ -662,7 +691,7 @@ fun ReceptsamlingenScreen(
                                                 .height(50.dp),
                                             shape = RoundedCornerShape(25.dp),
                                             colors = ButtonDefaults.buttonColors(
-                                                containerColor = Color(0xFF71866A),
+                                                containerColor = sage,
                                                 contentColor = Color.White
                                             )
                                         ) {
@@ -682,7 +711,7 @@ fun ReceptsamlingenScreen(
                                                 text = importMessage,
                                                 fontFamily = HappyMonkey,
                                                 fontSize = 13.sp,
-                                                color = Color(0xFF71866A)
+                                                color = sage
                                             )
                                         }
 
@@ -698,7 +727,7 @@ fun ReceptsamlingenScreen(
                                                             "Receptnamn",
                                                             fontFamily = HappyMonkey,
                                                             fontSize = 13.sp,
-                                                            color = Color(0xFF71866A)
+                                                            color = sage
                                                         )
                                                     },
                                                     placeholder = {
@@ -710,7 +739,7 @@ fun ReceptsamlingenScreen(
                                                     },
                                                     textStyle = MaterialTheme.typography.bodyMedium.copy(
                                                         fontFamily = HappyMonkey,
-                                                        color = Color(0xFF354C3B)
+                                                        color = darkGreen
                                                     ),
                                                     modifier = Modifier.fillMaxWidth(),
                                                     singleLine = true,
@@ -734,7 +763,7 @@ fun ReceptsamlingenScreen(
                                                             "Tillagningstid (min)",
                                                             fontFamily = HappyMonkey,
                                                             fontSize = 13.sp,
-                                                            color = Color(0xFF71866A)
+                                                            color = sage
                                                         )
                                                     },
                                                     placeholder = {
@@ -746,7 +775,7 @@ fun ReceptsamlingenScreen(
                                                     },
                                                     textStyle = MaterialTheme.typography.bodyMedium.copy(
                                                         fontFamily = HappyMonkey,
-                                                        color = Color(0xFF354C3B)
+                                                        color = darkGreen
                                                     ),
                                                     modifier = Modifier.fillMaxWidth(),
                                                     singleLine = true,
@@ -803,7 +832,7 @@ fun ReceptsamlingenScreen(
                                                         .height(50.dp),
                                                     shape = RoundedCornerShape(25.dp),
                                                     colors = ButtonDefaults.buttonColors(
-                                                        containerColor = Color(0xFF71866A),
+                                                        containerColor = sage,
                                                         contentColor = Color.White
                                                     )
                                                 ) {
@@ -834,19 +863,19 @@ fun ReceptsamlingenScreen(
                                             Icon(
                                                 Icons.Default.ArrowBack,
                                                 contentDescription = null,
-                                                tint = Color(0xFF71866A)
+                                                tint = sage
                                             )
                                             Text(
                                                 "Tillbaka till valen",
                                                 fontFamily = HappyMonkey,
                                                 fontSize = 13.sp,
-                                                color = Color(0xFF71866A)
+                                                color = sage
                                             )
                                         }
 
                                         Text(
                                             text = "Skriv in ditt recept",
-                                            color = Color(0xFF354C3B),
+                                            color = darkGreen,
                                             fontFamily = Paprika,
                                             fontSize = 21.sp
                                         )
@@ -859,7 +888,7 @@ fun ReceptsamlingenScreen(
                                                     "Receptnamn",
                                                     fontFamily = HappyMonkey,
                                                     fontSize = 13.sp,
-                                                    color = Color(0xFF71866A)
+                                                    color = sage
                                                 )
                                             },
                                             placeholder = {
@@ -871,7 +900,7 @@ fun ReceptsamlingenScreen(
                                             },
                                             textStyle = MaterialTheme.typography.bodyMedium.copy(
                                                 fontFamily = HappyMonkey,
-                                                color = Color(0xFF354C3B)
+                                                color = darkGreen
                                             ),
                                             modifier = Modifier.fillMaxWidth(),
                                             singleLine = true,
@@ -895,7 +924,7 @@ fun ReceptsamlingenScreen(
                                                     "Tillagningstid (min)",
                                                     fontFamily = HappyMonkey,
                                                     fontSize = 13.sp,
-                                                    color = Color(0xFF71866A)
+                                                    color = sage
                                                 )
                                             },
                                             placeholder = {
@@ -907,7 +936,7 @@ fun ReceptsamlingenScreen(
                                             },
                                             textStyle = MaterialTheme.typography.bodyMedium.copy(
                                                 fontFamily = HappyMonkey,
-                                                color = Color(0xFF354C3B)
+                                                color = darkGreen
                                             ),
                                             modifier = Modifier.fillMaxWidth(),
                                             singleLine = true,
@@ -936,7 +965,7 @@ fun ReceptsamlingenScreen(
                                                     "Ingredienser",
                                                     fontFamily = HappyMonkey,
                                                     fontSize = 13.sp,
-                                                    color = Color(0xFF71866A)
+                                                    color = sage
                                                 )
                                             },
                                             placeholder = {
@@ -948,7 +977,7 @@ fun ReceptsamlingenScreen(
                                             },
                                             textStyle = MaterialTheme.typography.bodyMedium.copy(
                                                 fontFamily = HappyMonkey,
-                                                color = Color(0xFF354C3B)
+                                                color = darkGreen
                                             ),
                                             modifier = Modifier.fillMaxWidth(),
                                             minLines = 4,
@@ -973,7 +1002,7 @@ fun ReceptsamlingenScreen(
                                                     "Instruktioner",
                                                     fontFamily = HappyMonkey,
                                                     fontSize = 13.sp,
-                                                    color = Color(0xFF71866A)
+                                                    color = sage
                                                 )
                                             },
                                             placeholder = {
@@ -985,7 +1014,7 @@ fun ReceptsamlingenScreen(
                                             },
                                             textStyle = MaterialTheme.typography.bodyMedium.copy(
                                                 fontFamily = HappyMonkey,
-                                                color = Color(0xFF354C3B)
+                                                color = darkGreen
                                             ),
                                             modifier = Modifier.fillMaxWidth(),
                                             minLines = 5,
@@ -1052,7 +1081,7 @@ fun ReceptsamlingenScreen(
                                                 .height(50.dp),
                                             shape = RoundedCornerShape(25.dp),
                                             colors = ButtonDefaults.buttonColors(
-                                                containerColor = Color(0xFF71866A),
+                                                containerColor = sage,
                                                 contentColor = Color.White
                                             )
                                         ) {
@@ -1120,13 +1149,13 @@ fun ReceptsamlingenScreen(
                         onDismissRequest = {
                             showSortMenu = false
                         },
-                        containerColor = Color(0xFFFFFAED),
+                        containerColor = MaterialTheme.colorScheme.surface,
                         shape = RoundedCornerShape(28.dp),
                         title = {
                             Text(
                                 text = "Visa recept",
                                 fontFamily = Paprika,
-                                color = Color(0xFF354C3B),
+                                color = darkGreen,
                                 fontSize = 23.sp
                             )
                         },
@@ -1141,7 +1170,7 @@ fun ReceptsamlingenScreen(
                                     text = "SORTERA EFTER",
                                     fontFamily = Paprika,
                                     fontSize = 15.sp,
-                                    color = Color(0xFF71866A),
+                                    color = sage,
                                     modifier = Modifier.padding(
                                         bottom = 8.dp
                                     )
@@ -1166,14 +1195,14 @@ fun ReceptsamlingenScreen(
                                             Text(
                                                 text = option,
                                                 fontFamily = HappyMonkey,
-                                                color = Color(0xFF52694E),
+                                                color = MaterialTheme.colorScheme.onSurface,
                                                 fontSize = 14.sp
                                             )
 
                                             if (sortOption == option) {
                                                 Text(
                                                     text = "✓",
-                                                    color = Color(0xFF52694E)
+                                                    color = MaterialTheme.colorScheme.onSurface
                                                 )
                                             }
                                         }
@@ -1190,7 +1219,7 @@ fun ReceptsamlingenScreen(
                                     text = "FILTRERA KATEGORI",
                                     fontFamily = Paprika,
                                     fontSize = 15.sp,
-                                    color = Color(0xFF71866A),
+                                    color = sage,
                                     modifier = Modifier.padding(
                                         bottom = 8.dp
                                     )
@@ -1221,14 +1250,14 @@ fun ReceptsamlingenScreen(
                                             Text(
                                                 text = category,
                                                 fontFamily = HappyMonkey,
-                                                color = Color(0xFF52694E),
+                                                color = MaterialTheme.colorScheme.onSurface,
                                                 fontSize = 14.sp
                                             )
 
                                             if (selectedCategoryFilter == category) {
                                                 Text(
                                                     text = "✓",
-                                                    color = Color(0xFF52694E)
+                                                    color = MaterialTheme.colorScheme.onSurface
                                                 )
                                             }
                                         }
@@ -1286,7 +1315,7 @@ fun ReceptsamlingenScreen(
                             },
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF354C3B),
+                            color = darkGreen,
                             textAlign = TextAlign.Center
                         )
 
@@ -1310,7 +1339,7 @@ fun ReceptsamlingenScreen(
                                     "Prova att ändra din sökning."
                             },
                             fontSize = 15.sp,
-                            color = Color(0xFF71816C),
+                            color = secondaryText,
                             textAlign = TextAlign.Center
                         )
                     }
@@ -1361,6 +1390,17 @@ fun CategoryDropdown(
     var expanded by remember {
         mutableStateOf(false)
     }
+    val darkTheme = isSystemInDarkTheme()
+
+    val cream = MaterialTheme.colorScheme.background
+    val sage = MaterialTheme.colorScheme.primary
+    val darkGreen = MaterialTheme.colorScheme.onBackground
+    val cardColor = if (darkTheme) {
+        MaterialTheme.colorScheme.surface
+    } else {
+        Color.White
+    }
+    val secondaryText = MaterialTheme.colorScheme.onSurfaceVariant
 
     ExposedDropdownMenuBox(
         expanded = expanded,
@@ -1375,12 +1415,12 @@ fun CategoryDropdown(
                     text = "Kategori",
                     fontFamily = HappyMonkey,
                     fontSize = 13.sp,
-                    color = Color(0xFF71866A)
+                    color = sage
                 )
             },
             textStyle = MaterialTheme.typography.bodyMedium.copy(
                 fontFamily = HappyMonkey,
-                color = Color(0xFF354C3B)
+                color = darkGreen
             ),
             trailingIcon = {
                 ExposedDropdownMenuDefaults.TrailingIcon(
@@ -1396,7 +1436,7 @@ fun CategoryDropdown(
         ExposedDropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            modifier = Modifier.background(Color(0xFFFFF8EF))
+            modifier = Modifier.background(cream)
         ) {
             categories.forEach { category ->
                 DropdownMenuItem(
@@ -1405,7 +1445,7 @@ fun CategoryDropdown(
                             text = category,
                             fontFamily = HappyMonkey,
                             fontSize = 14.sp,
-                            color = Color(0xFF354C3B)
+                            color = darkGreen
                         )
                     },
                     onClick = {

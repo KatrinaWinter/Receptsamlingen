@@ -49,6 +49,7 @@ import androidx.compose.ui.res.painterResource
 import com.example.receptsamlingen.ui.theme.HappyMonkey
 import com.example.receptsamlingen.ui.theme.LightSage
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.padding
 import com.example.receptsamlingen.ui.theme.Paprika
 import androidx.compose.foundation.layout.Box
@@ -105,11 +106,22 @@ fun RecipeDetailScreen(
             )
         }
     }
+    val darkTheme = isSystemInDarkTheme()
+
+    val cream = MaterialTheme.colorScheme.background
+    val sage = MaterialTheme.colorScheme.primary
+    val darkGreen = MaterialTheme.colorScheme.onBackground
+    val cardColor = if (darkTheme) {
+        MaterialTheme.colorScheme.surface
+    } else {
+        Color.White
+    }
+    val secondaryText = MaterialTheme.colorScheme.onSurfaceVariant
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFFFF8EF))
+            .background(cream)
             .safeDrawingPadding()
     ) {
         Column(
@@ -131,7 +143,7 @@ fun RecipeDetailScreen(
                             .fillMaxWidth()
                             .height(220.dp)
                             .clip(RoundedCornerShape(18.dp))
-                            .background(Color.White)
+                            .background(cardColor)
                             .padding(12.dp),
                         contentAlignment = Alignment.Center
                     ) {
@@ -166,8 +178,16 @@ fun RecipeDetailScreen(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(25.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFE8EEE3),
-                            contentColor = Color(0xFF52694E)
+                            containerColor = if (darkTheme) {
+                                Color(0xFF52694E)
+                            } else {
+                                Color(0xFFE8EEE3)
+                            },
+                            contentColor = if (darkTheme) {
+                                Color(0xFFFFF8EF)
+                            } else {
+                                Color(0xFF52694E)
+                            }
                         )
                     ) {
                         Text("\uD83D\uDD17 Gå till receptet")
@@ -199,7 +219,7 @@ fun RecipeDetailScreen(
                                 text = "Redigera recept",
                                 fontFamily = Paprika,
                                 fontSize = 23.sp,
-                                color = Color(0xFF354C3B)
+                                color = darkGreen
                             )
 
                             OutlinedTextField(
@@ -210,12 +230,12 @@ fun RecipeDetailScreen(
                                         "Receptnamn",
                                         fontFamily = HappyMonkey,
                                         fontSize = 13.sp,
-                                        color = Color(0xFF71866A)
+                                        color = sage
                                     )
                                 },
                                 textStyle = MaterialTheme.typography.bodyLarge.copy(
                                     fontFamily = HappyMonkey,
-                                    color = Color(0xFF354C3B)
+                                    color = darkGreen
                                 ),
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(14.dp)
@@ -227,12 +247,12 @@ fun RecipeDetailScreen(
                                 label = { Text("Tillagningstid (min)",
                                     fontFamily = HappyMonkey,
                                     fontSize = 13.sp,
-                                    color = Color(0xFF71866A)
+                                    color = sage
                                 )
                                 },
                                 textStyle = MaterialTheme.typography.bodyLarge.copy(
                                     fontFamily = HappyMonkey,
-                                    color = Color(0xFF354C3B)
+                                    color = darkGreen
                                 ),
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(14.dp)
@@ -249,12 +269,12 @@ fun RecipeDetailScreen(
                                 label = { Text("Ingredienser",
                                     fontFamily = HappyMonkey,
                                     fontSize = 13.sp,
-                                    color = Color(0xFF71866A))
+                                    color = sage)
                                 },
                                 modifier = Modifier.fillMaxWidth(),
                                 textStyle = MaterialTheme.typography.bodyLarge.copy(
                                     fontFamily = HappyMonkey,
-                                    color = Color(0xFF354C3B)
+                                    color = darkGreen
                                 ),
                                 shape = RoundedCornerShape(14.dp),
                                 minLines = 4
@@ -266,12 +286,12 @@ fun RecipeDetailScreen(
                                 label = { Text("Instruktioner",
                                     fontFamily = HappyMonkey,
                                     fontSize = 13.sp,
-                                    color = Color(0xFF71866A))
+                                    color = sage)
                                 },
                                 modifier = Modifier.fillMaxWidth(),
                                 textStyle = MaterialTheme.typography.bodyLarge.copy(
                                     fontFamily = HappyMonkey,
-                                    color = Color(0xFF354C3B)
+                                    color = darkGreen
                                 ),
                                 shape = RoundedCornerShape(14.dp),
                                 minLines = 5
@@ -318,7 +338,7 @@ fun RecipeDetailScreen(
                                     .height(50.dp),
                                 shape = RoundedCornerShape(25.dp),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = Color(0xFF71866A),
+                                    containerColor = sage,
                                     contentColor = Color.White
                                 )
                             ) {
@@ -343,7 +363,7 @@ fun RecipeDetailScreen(
                                 Text(
                                     "Avbryt",
                                     fontFamily = HappyMonkey,
-                                    color = Color(0xFF71866A),
+                                    color = sage,
                                     fontSize = 14.sp
                                 )
                             }
@@ -360,7 +380,7 @@ fun RecipeDetailScreen(
                                     fontSize = 24.sp,
                                     fontWeight = FontWeight.Bold,
                                     lineHeight = 29.sp,
-                                    color = Color(0xFF354C3B),
+                                    color = darkGreen,
                                     modifier = Modifier.weight(1f)
                                 )
 
@@ -396,7 +416,7 @@ fun RecipeDetailScreen(
                                     } else {
                                         "Tid saknas"
                                     },
-                                    color = Color(0xFF71866A),
+                                    color = sage,
                                     fontFamily = HappyMonkey,
                                     fontSize = 13.sp
                                 )
@@ -406,11 +426,19 @@ fun RecipeDetailScreen(
                                         showCategoryDialog = true
                                     },
                                     shape = RoundedCornerShape(20.dp),
-                                    color = Color(0xFFE8EEE3)
+                                    color = if (darkTheme) {
+                                        Color(0xFF52694E)
+                                    } else {
+                                        Color(0xFFE8EEE3)
+                                    }
                                 ) {
                                     Text(
                                         text = recipe!!.category,
-                                        color = Color(0xFF52694E),
+                                        color = if (darkTheme) {
+                                            Color(0xFFFFF8EF)
+                                        } else {
+                                            Color(0xFF52694E)
+                                        },
                                         fontFamily = HappyMonkey,
                                         fontSize = 11.sp,
                                         modifier = Modifier.padding(
@@ -427,7 +455,7 @@ fun RecipeDetailScreen(
                             Text(
                                 text = "Ingredienser",
                                 style = MaterialTheme.typography.titleLarge,
-                                color = Color(0xFF354C3B)
+                                color = darkGreen
                             )
 
                             Text(text = recipe!!.ingredients.ifBlank {
@@ -439,7 +467,7 @@ fun RecipeDetailScreen(
                             Text(
                                 text = "Gör så här",
                                 style = MaterialTheme.typography.titleLarge,
-                                color = Color(0xFF354C3B)
+                                color = darkGreen
                             )
 
                             Text(text = recipe!!.instructions.ifBlank {
@@ -460,7 +488,7 @@ fun RecipeDetailScreen(
                                         .align(Alignment.BottomCenter),
                                     shape = RoundedCornerShape(25.dp),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = Color(0xFF71866A),
+                                        containerColor = sage,
                                         contentColor = Color.White
                                     )
                                 ) {
@@ -492,7 +520,7 @@ fun RecipeDetailScreen(
                                 Text(
                                     text = "🗑︎",
                                     fontSize = 30.sp,
-                                    color = Color(0xFF52694E)
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
 
                             }
@@ -511,7 +539,7 @@ fun RecipeDetailScreen(
                                 Text(
                                     text = "Ändra kategori",
                                     fontFamily = Paprika,
-                                    color = Color(0xFF354C3B)
+                                    color = darkGreen
                                 )
                             },
                             text = {
@@ -540,7 +568,7 @@ fun RecipeDetailScreen(
                                                 } else {
                                                     category
                                                 },
-                                                color = Color(0xFF52694E),
+                                                color = MaterialTheme.colorScheme.onSurface,
                                                 fontFamily = HappyMonkey
                                             )
                                         }
@@ -583,7 +611,7 @@ fun RecipeDetailScreen(
                                 TextButton(
                                     onClick = { showDeleteDialog = false },
                                     colors = ButtonDefaults.textButtonColors(
-                                        contentColor = Color(0xFF71866A)
+                                        contentColor = sage
                                     )
                                 ) {
                                     Text("Avbryt")
@@ -614,14 +642,14 @@ fun RecipeDetailScreen(
                         bottomEnd = 20.dp
                     )
                 )
-                .background(Color(0xFFFFF8EF))
+                .background(cream)
                 .padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             TextButton(
                 onClick = onBack,
                 colors = ButtonDefaults.textButtonColors(
-                    contentColor = Color(0xFF52694E)
+                    contentColor = MaterialTheme.colorScheme.onSurface
                 ),
                 contentPadding = PaddingValues(
                     horizontal = 8.dp,
@@ -645,7 +673,7 @@ fun RecipeDetailScreen(
                         fontFamily = HappyMonkey,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Medium,
-                        color = Color(0xFF52694E)
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }

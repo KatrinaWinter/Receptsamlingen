@@ -20,6 +20,7 @@ import coil.compose.AsyncImage
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.unit.sp
 import com.example.receptsamlingen.ui.theme.HappyMonkey
 import androidx.compose.material.icons.filled.Close
@@ -35,6 +36,14 @@ fun RecipeImagePicker(
     onImageSelected: (String) -> Unit,
     onChooseImage: () -> Unit
 ) {
+    val darkTheme = isSystemInDarkTheme()
+
+    val cream = MaterialTheme.colorScheme.background
+    val sage = MaterialTheme.colorScheme.primary
+    val darkGreen = MaterialTheme.colorScheme.onBackground
+    val cardColor = MaterialTheme.colorScheme.surface
+    val secondaryText = MaterialTheme.colorScheme.onSurfaceVariant
+
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -87,7 +96,7 @@ fun RecipeImagePicker(
                 modifier = Modifier
                     .size(140.dp)
                     .clip(RoundedCornerShape(18.dp))
-                    .background(Color.White)
+                    .background(cardColor)
                     .padding(8.dp),
                 contentScale = ContentScale.Fit
             )
@@ -103,7 +112,7 @@ fun RecipeImagePicker(
                     Text(
                         "Ta bort bilden?",
                         fontFamily = Paprika,
-                        color = Color(0xFF354C3B)
+                        color = darkGreen
                     )
                 },
 
@@ -130,7 +139,7 @@ fun RecipeImagePicker(
                         Text(
                             "Avbryt",
                             fontFamily = HappyMonkey,
-                            color = Color(0xFF71866A)
+                            color = sage
                         )
                     }
                 },
@@ -147,7 +156,7 @@ fun RecipeImagePicker(
             onClick = onChooseImage,
             shape = RoundedCornerShape(25.dp),
             colors = ButtonDefaults.outlinedButtonColors(
-                contentColor = Color(0xFF52694E)
+                contentColor = MaterialTheme.colorScheme.onSurface
             ),
             border = BorderStroke(
                 1.dp,
@@ -187,7 +196,7 @@ fun RecipeImagePicker(
                 text = "Lägg till bild via webbadress",
                 fontFamily = HappyMonkey,
                 fontSize = 14.sp,
-                color = Color(0xFF71866A)
+                color = sage
             )
         }
 
@@ -215,7 +224,7 @@ fun RecipeImagePicker(
                     },
                     textStyle = MaterialTheme.typography.bodyMedium.copy(
                         fontFamily = HappyMonkey,
-                        color = Color(0xFF354C3B)
+                        color = darkGreen
                     ),
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
@@ -232,7 +241,7 @@ fun RecipeImagePicker(
                     shape = RoundedCornerShape(25.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color(0xFFE8EEE3),
-                        contentColor = Color(0xFF52694E)
+                        contentColor = MaterialTheme.colorScheme.onSurface
                     )
                 ) {
                     Text(
