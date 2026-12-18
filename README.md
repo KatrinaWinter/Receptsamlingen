@@ -14,7 +14,7 @@ Har du någon gång lagat ett fantastiskt recept som du hittade på nätet, men 
 - **Organisera recept** – sortera recepten i kategorier.
 - **Favoriter** – markera recept som favoriter.
 - **Sök och filtrera** – hitta recept med sökning, kategorier och olika sorteringsalternativ.
-- ** Personliga anteckningar – skriv kommentarer, egna tips och ändringar till recepten, exempelvis om du har justerat kryddningen, bytt ut en ingrediens eller hittat ett bättre tillagningssätt.
+- **Personliga anteckningar** – skriv kommentarer, egna tips och ändringar till recepten, exempelvis om du har justerat kryddningen, bytt ut en ingrediens eller hittat ett bättre tillagningssätt.
 - **Personlig användarupplevelse** – välkomstskärm och personliga hälsningar med möjlighet att välja och ändra användarnamn.
 - **Ljust och mörkt läge** – följer telefonens systeminställningar.
 
