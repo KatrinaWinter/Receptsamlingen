@@ -302,7 +302,7 @@ fun ReceptsamlingenScreen(
                 }
 
                 showRecipeFields = true
-                importMessage = "Vi kunde inte hämta informationen. Fyll i uppgifterna manuellt."
+                importMessage = "Vi kunde inte hämta all information. Fyll i uppgifterna manuellt."
             }
         } finally {
             isImporting = false
@@ -1248,6 +1248,7 @@ fun ReceptsamlingenScreen(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+
             if (filteredRecipes.isEmpty()) {
 
                 item {
@@ -1267,7 +1268,22 @@ fun ReceptsamlingenScreen(
                         Spacer(modifier = Modifier.height(16.dp))
 
                         Text(
-                            text = "Här börjar din receptsamling!",
+                            text = when {
+                                recipes.isEmpty() ->
+                                    "Här börjar din receptsamling!"
+
+                                searchQuery.isNotBlank() ->
+                                    "Inga recept hittades!"
+
+                                selectedCategoryFilter == "Favoriter" ->
+                                    "Inga favoriter ännu!"
+
+                                selectedCategoryFilter != "Alla kategorier" ->
+                                    "Inga recept i den här kategorin!"
+
+                                else ->
+                                    "Vi hittade inga recept!"
+                            },
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF354C3B),
@@ -1277,14 +1293,28 @@ fun ReceptsamlingenScreen(
                         Spacer(modifier = Modifier.height(8.dp))
 
                         Text(
-                            text = "Dina sparade recept visas här. ",
+                            text = when {
+                                recipes.isEmpty() ->
+                                    "Dina sparade recept visas här."
+
+                                searchQuery.isNotBlank() ->
+                                    "Prova ett annat sökord eller ändra dina filter."
+
+                                selectedCategoryFilter == "Favoriter" ->
+                                    "Markera ett recept med stjärnan för att spara det som favorit."
+
+                                selectedCategoryFilter != "Alla kategorier" ->
+                                    "Du har inga recept sparade under kategorin $selectedCategoryFilter ännu."
+
+                                else ->
+                                    "Prova att ändra din sökning."
+                            },
                             fontSize = 15.sp,
                             color = Color(0xFF71816C),
                             textAlign = TextAlign.Center
                         )
                     }
                 }
-
             } else {
                 items(
                     items = filteredRecipes,

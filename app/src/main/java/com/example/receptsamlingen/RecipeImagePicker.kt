@@ -22,6 +22,11 @@ import androidx.compose.runtime.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.unit.sp
 import com.example.receptsamlingen.ui.theme.HappyMonkey
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.shadow
+import com.example.receptsamlingen.ui.theme.Paprika
 
 
 @Composable
@@ -34,16 +39,47 @@ fun RecipeImagePicker(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Bildförhandsvisning
+
+        var showDeleteConfirmation by remember {
+            mutableStateOf(false)
+        }
+
+// Bildförhandsvisning
         if (imageUrl.isNotBlank()) {
-            AsyncImage(
-                model = imageUrl,
-                contentDescription = "Vald receptbild",
-                modifier = Modifier
-                    .size(140.dp)
-                    .clip(RoundedCornerShape(18.dp)),
-                contentScale = ContentScale.Crop
-            )
+            Box(
+                modifier = Modifier.size(140.dp)
+            ) {
+                AsyncImage(
+                    model = imageUrl,
+                    contentDescription = "Vald receptbild",
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(RoundedCornerShape(18.dp)),
+                    contentScale = ContentScale.Crop
+                )
+
+
+
+
+                IconButton(
+                    onClick = {
+                        showDeleteConfirmation = true
+                    },
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .size(40.dp)
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.remove_image),
+                        contentDescription = "Ta bort bild",
+                        modifier = Modifier.size(100.dp),
+                        contentScale = ContentScale.Fit
+                    )
+                }
+
+
+
+            }
         } else {
             Image(
                 painter = painterResource(R.drawable.recipe_placeholder),
@@ -56,6 +92,53 @@ fun RecipeImagePicker(
                 contentScale = ContentScale.Fit
             )
         }
+
+// Bekräfta borttagning
+        if (showDeleteConfirmation) {
+            AlertDialog(
+                onDismissRequest = {
+                    showDeleteConfirmation = false
+                },
+                title = {
+                    Text(
+                        "Ta bort bilden?",
+                        fontFamily = Paprika,
+                        color = Color(0xFF354C3B)
+                    )
+                },
+
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            onImageSelected("")
+                            showDeleteConfirmation = false
+                        }
+                    ) {
+                        Text(
+                            "Ta bort bild",
+                            fontFamily = HappyMonkey,
+                            color = Color(0xFFB65C50)
+                        )
+                    }
+                },
+                dismissButton = {
+                    TextButton(
+                        onClick = {
+                            showDeleteConfirmation = false
+                        }
+                    ) {
+                        Text(
+                            "Avbryt",
+                            fontFamily = HappyMonkey,
+                            color = Color(0xFF71866A)
+                        )
+                    }
+                },
+                containerColor = Color(0xFFFFF8EF),
+                shape = RoundedCornerShape(20.dp)
+            )
+        }
+
 
         Spacer(modifier = Modifier.height(10.dp))
 

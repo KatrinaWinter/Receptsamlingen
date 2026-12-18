@@ -446,23 +446,42 @@ fun RecipeDetailScreen(
                                 "Instruktionerna finns i originalreceptet på webben."
                             })
 
-                            Button(
-                                onClick = { isEditing = true },
+
+                            Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(50.dp),
-                                shape = RoundedCornerShape(25.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = Color(0xFF71866A),
-                                    contentColor = Color.White
-                                )
+                                    .height(70.dp)
                             ) {
-                                Text(
-                                    text = "✏️ Redigera recept",
-                                    fontFamily = HappyMonkey,
-                                    fontSize = 14.sp
+                                Button(
+                                    onClick = { isEditing = true },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(50.dp)
+                                        .align(Alignment.BottomCenter),
+                                    shape = RoundedCornerShape(25.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = Color(0xFF71866A),
+                                        contentColor = Color.White
+                                    )
+                                ) {
+                                    Text(
+                                        text = "Redigera recept",
+                                        fontFamily = HappyMonkey,
+                                        fontSize = 14.sp
+                                    )
+                                }
+
+                                Image(
+                                    painter = painterResource(R.drawable.edit_recipe),
+                                    contentDescription = "Redigera recept",
+                                    modifier = Modifier
+                                        .size(70.dp)
+                                        .align(Alignment.TopStart)
+                                        .offset(x = 52.dp),
+                                    contentScale = ContentScale.Fit
                                 )
                             }
+
 
                             IconButton(
                                 onClick = { showDeleteDialog = true },
