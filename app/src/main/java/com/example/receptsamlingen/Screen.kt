@@ -93,9 +93,16 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.ui.text.style.TextAlign
 import com.example.receptsamlingen.ui.theme.HappyMonkey
 import com.example.receptsamlingen.ui.theme.Paprika
+import com.example.receptsamlingen.data.UserPreferences
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.foundation.text.KeyboardOptions
 
 
 // kortets: fält och delete
@@ -235,6 +242,20 @@ fun ReceptsamlingenScreen(
 
     val scope = rememberCoroutineScope()
 
+    val context = LocalContext.current
+    val userPreferences = remember {
+        UserPreferences(context)
+    }
+
+    val savedUserName by userPreferences.userName.collectAsState(initial = "")
+
+    var editedUserName by remember {
+        mutableStateOf("")
+    }
+
+    var showUserDialog by remember {
+        mutableStateOf(false)
+    }
 
     val categories = listOf(
         "Vegetariskt",
@@ -269,7 +290,6 @@ fun ReceptsamlingenScreen(
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var sortOption by rememberSaveable { mutableStateOf("Kortast tillagningstid") }
 
-    val context = LocalContext.current
 
     val imagePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
@@ -408,20 +428,38 @@ fun ReceptsamlingenScreen(
                 )
             }
 
-            IconButton(
-                onClick = {
-                    isSearchActive = !isSearchActive
-                    if (!isSearchActive) {
-                        searchQuery = ""
-                    }
-                }
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Icon(
-                    imageVector = Icons.Default.Search,
-                    contentDescription = "Sök recept",
-                    tint = sage,
-                    modifier = Modifier.size(28.dp)
-                )
+                IconButton(
+                    onClick = {
+                        editedUserName = savedUserName.orEmpty()
+                        showUserDialog = true
+                    }
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.AccountCircle,
+                        contentDescription = "Användarinställningar",
+                        tint = sage,
+                        modifier = Modifier.size(26.dp)
+                    )
+                }
+
+                IconButton(
+                    onClick = {
+                        isSearchActive = !isSearchActive
+                        if (!isSearchActive) {
+                            searchQuery = ""
+                        }
+                    }
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = "Sök recept",
+                        tint = sage,
+                        modifier = Modifier.size(28.dp)
+                    )
+                }
             }
         }
 
@@ -1366,6 +1404,61 @@ fun ReceptsamlingenScreen(
             }
         }
             }
+
+    if (showUserDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                showUserDialog = false
+            },
+            title = {
+                Text(
+                    text = "Dina uppgifter",
+                    fontFamily = Paprika,
+                    color = darkGreen
+                )
+            },
+            text = {
+                OutlinedTextField(
+                    value = editedUserName,
+                    onValueChange = { editedUserName = it },
+                    label = {
+                        Text("Användarnamn")
+                    },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Words
+                    )
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val newName = editedUserName.trim()
+
+                        if (newName.isNotBlank()) {
+                            scope.launch {
+                                userPreferences.saveUserName(newName)
+                                showUserDialog = false
+                            }
+                        }
+                    }
+                ) {
+                    Text("Spara ändringar")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showUserDialog = false
+                    }
+                ) {
+                    Text("Avbryt")
+                }
+            },
+            containerColor = MaterialTheme.colorScheme.surface
+        )
+    }
+
         }
 
 
